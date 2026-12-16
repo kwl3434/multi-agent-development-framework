@@ -1,0 +1,83 @@
+# ai-setup: Claude Code, Codex, Antigravity(agy) 설치와 공통 지침·스킬 연결 (Windows)
+# 실행: irm https://raw.githubusercontent.com/kwl3434/ai-setup/main/install.ps1 | iex
+# 여러 번 실행해도 된다. 기존 지침은 지우지 않고 ai-setup 구역만 바꾼다.
+& {
+$ErrorActionPreference = 'Stop'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+$base = if ($env:AI_SETUP_SOURCE) { $env:AI_SETUP_SOURCE } else { 'https://raw.githubusercontent.com/kwl3434/ai-setup/main' }
+$root = if ($env:AI_SETUP_HOME) { $env:AI_SETUP_HOME } else { $env:USERPROFILE }
+$utf8 = New-Object Text.UTF8Encoding $false
+
+function Get-SetupFile($name) {
+    if ($base -match '^https://') {
+        $web = New-Object Net.WebClient
+        try { return $utf8.GetString($web.DownloadData("$base/$name")) } finally { $web.Dispose() }
+    }
+    return [IO.File]::ReadAllText((Join-Path $base $name), $utf8)
+}
+function Save-SetupFile($path, $text) {
+    New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+    [IO.File]::WriteAllText($path, $text, $utf8)
+}
+function Test-Tool($name) { [bool](Get-Command $name -ErrorAction SilentlyContinue) }
+function Update-SessionPath {
+    $saved = @([Environment]::GetEnvironmentVariable('Path', 'User'), [Environment]::GetEnvironmentVariable('Path', 'Machine')) -split ';'
+    $known = @("$env:USERPROFILE\.local\bin", "$env:LOCALAPPDATA\agy\bin")
+    $have = $env:Path -split ';'
+    $env:Path = (@($have) + @(@($saved) + $known | Where-Object { $_ -and $have -notcontains $_ }) | Where-Object { $_ }) -join ';'
+}
+
+Write-Host "`n[1/3] 프로그램 설치"
+Update-SessionPath
+$tools = @(
+    @('claude', 'Claude Code', 'https://claude.ai/install.ps1'),
+    @('codex', 'Codex', 'https://chatgpt.com/codex/install.ps1'),
+    @('agy', 'Antigravity', 'https://antigravity.google/cli/install.ps1')
+)
+foreach ($t in $tools) {
+    if (Test-Tool $t[0]) { Write-Host "  있음  $($t[1])"; continue }
+    if ($env:AI_SETUP_SKIP_INSTALL) { Write-Host "  건너뜀  $($t[1])"; continue }
+    Write-Host "  설치 중  $($t[1]) ($($t[2]))"
+    try { powershell -NoProfile -Command "irm $($t[2]) | iex" } catch { Write-Host "  실패  $($t[1]): $_" }
+    Update-SessionPath
+}
+
+Write-Host "`n[2/3] 공통 지침과 스킬 연결"
+$start = '<!-- ai-setup:start -->'; $end = '<!-- ai-setup:end -->'
+$block = "$start`n" + (Get-SetupFile 'AGENTS.md').Trim() + "`n$end"
+foreach ($rel in '.claude\CLAUDE.md', '.codex\AGENTS.md', '.gemini\AGENTS.md') {
+    $path = Join-Path $root $rel
+    $old = if (Test-Path $path) { [IO.File]::ReadAllText($path, $utf8) } else { '' }
+    $a = $old.IndexOf($start); $b = $old.IndexOf($end)
+    if ($a -ge 0 -and $b -gt $a) { $new = $old.Substring(0, $a) + $block + $old.Substring($b + $end.Length) }
+    elseif ($old.Trim()) { $new = $old.TrimEnd() + "`n`n$block`n" }
+    else { $new = "$block`n" }
+    if ($new -ne $old) {
+        if ($old) { Copy-Item $path "$path.ai-setup.bak" -Force }
+        Save-SetupFile $path $new
+    }
+    Write-Host "  지침  $path"
+}
+# Claude는 .claude\skills, Codex와 agy는 .agents\skills를 읽는다
+foreach ($skill in 'agy-design', 'codex-research') {
+    $text = Get-SetupFile "skills/$skill/SKILL.md"
+    foreach ($dir in '.claude\skills', '.agents\skills') { Save-SetupFile (Join-Path $root "$dir\$skill\SKILL.md") $text }
+    Write-Host "  스킬  $skill"
+}
+
+Write-Host "`n[3/3] 연결 확인"
+function Show-Status($name, $ok, $todo) { if ($ok) { Write-Host "  [연결됨] $name" } else { Write-Host "  [필요함] $name  ->  $todo" } }
+function Test-Login($name, [string[]]$arguments) {
+    if (-not (Test-Tool $name)) { return $false }
+    $ErrorActionPreference = 'Continue'
+    & $name @arguments *> $null
+    return $LASTEXITCODE -eq 0
+}
+Show-Status 'Git' (Test-Tool 'git') 'winget install --id Git.Git -e'
+Show-Status 'Claude Code 설치' (Test-Tool 'claude') '새 PowerShell 창에서 이 설치를 다시 실행'
+Show-Status 'Claude 로그인' (Test-Login 'claude' @('auth', 'status')) 'claude 실행 후 로그인'
+Show-Status 'Codex 로그인' (Test-Login 'codex' @('login', 'status')) 'codex login'
+Show-Status 'Antigravity 로그인' (Test-Login 'agy' @('login', '--status')) 'agy login'
+Write-Host "`n[필요함]이 있으면 화살표 오른쪽 명령을 입력하세요. 로그인은 직접 해야 합니다."
+Write-Host "MCP와 커넥터는 각 계정이나 앱에서 연결합니다. 크롬 조작은 Claude in Chrome 확장 프로그램이 따로 필요합니다.`n"
+}
