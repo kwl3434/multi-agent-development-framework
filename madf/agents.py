@@ -16,7 +16,9 @@ from . import process, security
 
 ERRORS = (
     ("permission", re.compile(r"auto-denied|permission .{0,60}(denied|required)|headless mode cannot prompt", re.I)),
-    ("rate_limit", re.compile(r"\b429\b|rate.?limit|usage limit|quota|overloaded|limit reached|RESOURCE_EXHAUSTED", re.I)),
+    # A used-up plan comes back in hours or days, so waiting a few seconds is pointless.
+    ("quota", re.compile(r"quota reached|usage limit|hit your limit|resets? in \d+h", re.I)),
+    ("rate_limit", re.compile(r"\b429\b|rate.?limit|quota|overloaded|limit reached|RESOURCE_EXHAUSTED", re.I)),
     ("auth", re.compile(r"\b401\b|not (logged|signed) in|log ?in|sign in|unauthori[sz]ed|authenticat|invalid api key|credential", re.I)),
 )
 

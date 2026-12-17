@@ -8,17 +8,9 @@ MADF는 내 컴퓨터에서 Claude Code, Codex, Antigravity를 한 팀처럼 움
 
 이미 설치하고 로그인한 CLI를 그대로 씁니다. 서버가 없고, Python 말고 더 설치할 것도 없습니다.
 
-1분이면 써 볼 수 있습니다. 계정도 API 키도 필요 없고, Git과 Python만 있으면 됩니다.
+<img src="assets/run.ko.gif" width="800" alt="MADF">
 
-```sh
-git clone https://github.com/kwl3434/multi-agent-development-framework.git
-cd multi-agent-development-framework
-python -m madf demo     # macOS, Linux: python3
-```
-
-<img src="assets/demo.ko.gif" width="800" alt="madf demo">
-
-한 AI가 쿠폰 기능을 넣고 테스트도 통과합니다. 그런데 다른 AI가 $200에서 10% 할인한 값이 $190인 것을 보고 돌려보낸 뒤, 고친 결과를 승인합니다. 체험 모드는 진짜 엔진에 미리 준비한 AI 답변을 넣어 돌립니다. 임시 폴더에서만 작업하고 아무것도 전송하지 않습니다.
+17분 걸린 실제 실행을 빨리 감은 영상입니다. Claude Code와 Codex가 여러 나라 회의 시간을 잡는 웹 화면을 만들었습니다. 모든 버전이 테스트 90개를 통과했지만, Codex가 틀린 시간과 고를 수 없는 시간을 찾아 두 번 돌려보냈습니다. 도중에 Antigravity의 구독 한도가 다 차서 MADF가 그 일을 Claude Code로 넘겼습니다. 영상 속 검토 글은 줄여서 번역했습니다. [전체 과정, 계획, 결과물](examples/meeting-planner) (영어)
 
 ```mermaid
 flowchart LR
@@ -33,6 +25,16 @@ flowchart LR
   Check -->|반려 또는 실패| Engine
   Check -->|통과| Result["결과 + 통계"]
 ```
+
+## 1분 만에 엔진 써 보기
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+python -m madf demo     # macOS, Linux: python3
+```
+
+계정도 API 키도 필요 없고, Git과 Python만 있으면 됩니다. 아주 작은 예제와 미리 준비한 AI 답변을 쓰며, 임시 폴더에서만 작업하고 아무것도 전송하지 않습니다.
 
 > 예전 이름은 **AI Team Setup**입니다. 이전 링크, `~/.ai-setup` 폴더, `AI_SETUP_*` 환경 변수, `manage.py` 명령은 그대로 쓸 수 있습니다.
 

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meeting planner</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="controls">
+      <h1 class="page-title">Meeting planner</h1>
+      <div class="controls-fields">
+        <div class="field-date">
+          <label class="sr-only" for="date-input">Date in the home city</label>
+          <input type="date" id="date-input" min="1970-01-02" max="2100-12-30" required>
+        </div>
+        <div class="field-add">
+          <label class="sr-only" for="city-select">City to add</label>
+          <select id="city-select"></select>
+          <button type="button" id="add-city-btn" class="control-btn">Add city</button>
+        </div>
+      </div>
+    </header>
+
+    <noscript><p>This page needs JavaScript to work out the times.</p></noscript>
+
+    <section class="answer" aria-label="Chosen meeting time">
+      <div class="answer-main">
+        <h2 class="answer-heading" id="answer-heading"></h2>
+        <p class="answer-detail" id="answer-detail"></p>
+        <ul class="answer-list" id="answer-list"></ul>
+      </div>
+      <button type="button" class="control-btn copy-btn" id="copy-btn">Copy times</button>
+    </section>
+
+    <section class="chart-section" aria-label="Timetable">
+      <div class="chart-scroll" id="chart-scroll">
+        <div class="chart-canvas" id="chart-canvas">
+          <div class="chart-head"><div class="chart-corner" id="chart-corner"></div></div>
+          <div class="overlay bands" id="bands" aria-hidden="true"></div>
+          <div class="overlay slider" id="slider" role="slider" tabindex="0"
+               aria-label="Meeting time" aria-orientation="horizontal"
+               aria-valuemin="0" aria-valuemax="47" aria-valuenow="0">
+            <div class="hover-line" id="hover-line" hidden></div>
+            <div class="cursor"><span class="cursor-tab" id="cursor-tab"></span></div>
+          </div>
+          <ul class="rows" id="rows" aria-label="Cities"></ul>
+        </div>
+      </div>
+      <ul class="legend" aria-label="Chart key">
+        <li class="legend-item">
+          <span class="legend-swatch legend-night" aria-hidden="true"></span>
+          <span>Night 22–8</span>
+        </li>
+        <li class="legend-item">
+          <span class="legend-swatch legend-awake" aria-hidden="true"></span>
+          <span>Awake 8–22</span>
+        </li>
+        <li class="legend-item">
+          <span class="legend-swatch legend-common" aria-hidden="true"></span>
+          <span>All awake</span>
+        </li>
+        <li class="legend-item">Each column is marked by its start time</li>
+      </ul>
+    </section>
+
+    <p class="sr-only" id="live" role="status"></p>
+  </main>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

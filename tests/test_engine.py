@@ -69,7 +69,7 @@ class EngineTest(Base):
             self.assertIn(text, log["antigravity"]["prompt"])
 
     def test_retry_then_fallback(self):
-        self.steps("codex", {"fail": "429 usage limit"}, {"fail": "429 usage limit"})
+        self.steps("codex", {"fail": "429 too many requests"}, {"fail": "429 too many requests"})
         self.assertEqual(self.go({}, {"depends_on": ["t0"]}), {"t0": "done", "t1": "done"})
         self.assertEqual([x["name"] for x in self.log()], ["codex", "codex", "claude", "claude"])  # codex is not asked again
         self.assertEqual(self.row()["agent"], "claude")
@@ -126,6 +126,12 @@ class EngineTest(Base):
         for (_, end), (start, _) in zip(spans, spans[1:]):
             self.assertGreaterEqual(start, end)
         self.assertEqual(self.row()["changed"], "a.txt")
+
+    def test_used_up_plan_is_not_retried(self):
+        self.steps("codex", {"fail": "code 429: Individual quota reached. Resets in 145h29m33s."})
+        self.go({"id": "a", "type": "implement"}, {"id": "b", "type": "implement", "depends_on": ["a"]})
+        self.assertEqual([c["name"] for c in self.log()].count("codex"), 1)
+        self.assertEqual(self.row("a")["status"], "done")
 
     def test_changes_add_up_over_retries(self):
         self.steps("codex", {"write": {"a.txt": "1"}}, {"write": {"b.txt": "1"}})

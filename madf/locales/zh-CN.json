@@ -58,6 +58,7 @@
   "ev_skipped": "- {task}：前置任务失败，已跳过",
   "err_": "",
   "err_timeout": "超时",
+  "err_quota": "订阅额度已用完",
   "err_rate_limit": "达到使用上限",
   "err_auth": "未登录",
   "err_missing": "找不到 CLI",

@@ -16,8 +16,8 @@ from . import process, security
 from .agents import Result
 from .plan import Task, candidates, extract_json
 
-SWITCH = {"missing", "auth", "permission", "prompt_too_long"}   # another try with the same agent cannot help
-DOWN = {"missing", "auth", "rate_limit"}                        # do not use this agent again in this run
+SWITCH = {"missing", "auth", "quota", "permission", "prompt_too_long"}   # another try with the same agent cannot help
+DOWN = {"missing", "auth", "quota", "rate_limit"}                        # do not use this agent again in this run
 FATAL = {"scope", "secret", "cancelled", "budget", "review_unavailable", "unsafe"}  # a person has to look
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".madf"}
 CONTEXT_LIMIT = 12_000

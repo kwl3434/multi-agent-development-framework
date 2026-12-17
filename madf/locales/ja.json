@@ -58,6 +58,7 @@
   "ev_skipped": "- {task}: 前のタスクが失敗したためスキップ",
   "err_": "",
   "err_timeout": "時間切れ",
+  "err_quota": "プランの利用上限に到達",
   "err_rate_limit": "利用上限に到達",
   "err_auth": "未ログイン",
   "err_missing": "CLI が見つからない",

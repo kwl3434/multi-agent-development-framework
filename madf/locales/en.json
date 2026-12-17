@@ -58,6 +58,7 @@
   "ev_skipped": "- {task}: skipped because an earlier task failed",
   "err_": "",
   "err_timeout": "time limit",
+  "err_quota": "plan limit used up",
   "err_rate_limit": "usage limit",
   "err_auth": "not signed in",
   "err_missing": "CLI not found",

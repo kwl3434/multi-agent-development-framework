@@ -8,17 +8,9 @@ MADF は、自分のパソコンで Claude Code、Codex、Antigravity を一つ�
 
 すでにインストールしてログイン済みの CLI をそのまま使います。サーバーはなく、Python 以外に必要なものもありません。
 
-1 分で試せます。アカウントも API キーも不要で、Git と Python だけで動きます。
+<img src="assets/run.ja.gif" width="800" alt="MADF">
 
-```sh
-git clone https://github.com/kwl3434/multi-agent-development-framework.git
-cd multi-agent-development-framework
-python -m madf demo     # macOS, Linux: python3
-```
-
-<img src="assets/demo.ja.gif" width="800" alt="madf demo">
-
-ある AI がクーポン機能を追加し、テストも通ります。しかし別の AI が、$200 の 10% 引きが $190 になることに気づいて差し戻し、修正後に承認します。デモは本物のエンジンに、用意した回答を入れて動かします。一時フォルダだけで作業し、何も送信しません。
+17 分かかった実際の実行を早送りした動画です。Claude Code と Codex が、各国の会議時間を決めるウェブ画面を作りました。どの版も 90 件のテストに合格しましたが、Codex が誤った時間や選べない時間を見つけ、2 回差し戻しました。途中で Antigravity がプランの上限に達したため、MADF はその作業を Claude Code に回しました。動画内のレビュー文は短く翻訳したものです。[全過程、計画、成果物](examples/meeting-planner)（英語）
 
 ```mermaid
 flowchart LR
@@ -33,6 +25,16 @@ flowchart LR
   Check -->|却下または失敗| Engine
   Check -->|承認| Result["結果 + 統計"]
 ```
+
+## 1 分でエンジンを試す
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+python -m madf demo     # macOS, Linux: python3
+```
+
+アカウントも API キーも不要で、Git と Python だけで動きます。ごく小さな例と用意した回答を使い、一時フォルダだけで作業し、何も送信しません。
 
 > 以前の名前は **AI Team Setup** です。古いリンク、`~/.ai-setup`、`AI_SETUP_*` 環境変数、`manage.py` のコマンドは引き続き使えます。
 

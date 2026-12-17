@@ -8,17 +8,9 @@ MADF 让 Claude Code、Codex 和 Antigravity 在你自己的电脑上像一个�
 
 它直接使用你已安装并登录的 CLI。没有服务器，除 Python 外无需安装其他东西。
 
-一分钟即可试用。无需账号和 API 密钥，只要有 Git 和 Python：
+<img src="assets/run.zh-CN.gif" width="800" alt="MADF">
 
-```sh
-git clone https://github.com/kwl3434/multi-agent-development-framework.git
-cd multi-agent-development-framework
-python -m madf demo     # macOS, Linux: python3
-```
-
-<img src="assets/demo.zh-CN.gif" width="800" alt="madf demo">
-
-一个 AI 添加了优惠券功能，测试也通过了。另一个 AI 发现 $200 减 10% 得到 $190，将其退回，并在修正后批准。演示使用真实引擎和预先写好的回答，只在临时文件夹中工作，不会发送任何内容。
+这是一次真实运行，原时长 17 分钟，已快进。Claude Code 和 Codex 做出了一个跨时区会议时间工具。每个版本都通过了 90 项测试，但 Codex 发现有的时间不对、有的时间无法选择，两次退回。途中 Antigravity 的订阅额度用完，MADF 把它的工作转给了 Claude Code。视频中的审查意见经过缩短和翻译。[完整过程、计划和成果](examples/meeting-planner)（英文）
 
 ```mermaid
 flowchart LR
@@ -33,6 +25,16 @@ flowchart LR
   Check -->|未通过或失败| Engine
   Check -->|通过| Result["结果 + 统计"]
 ```
+
+## 一分钟试用引擎
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+python -m madf demo     # macOS, Linux: python3
+```
+
+无需账号和 API 密钥，只要有 Git 和 Python。演示使用很小的示例和预先写好的回答，只在临时文件夹中工作，不会发送任何内容。
 
 > 原名 **AI Team Setup**。旧链接、`~/.ai-setup`、`AI_SETUP_*` 环境变量和 `manage.py` 命令仍可使用。
 
