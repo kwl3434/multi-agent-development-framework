@@ -14,7 +14,7 @@ import tempfile
 HOME = Path(os.getenv("AI_SETUP_HOME") or Path.home()).resolve()
 BASE = HOME / ".ai-setup"
 TOOLS = (".agents", ".claude")
-NAMES = "agy-design ai-team codex-research data-license design-review feedback-apply project-handoff safe-deploy simulation-test verified-research".split()
+NAMES = "agy-design ai-team data-license design-review feedback-apply project-handoff safe-deploy simulation-test verified-research".split()
 
 
 def check(path):

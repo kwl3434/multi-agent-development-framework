@@ -10,7 +10,7 @@ python "$m" audit
 python "$m" stats --days 30
 ```
 
-- list는 ai-setup 스킬 10개의 공통 및 현재 프로젝트 설치 상태를 보여줍니다.
+- list는 ai-setup 스킬 9개의 공통 및 현재 프로젝트 설치 상태를 보여줍니다.
 - audit는 각 도구의 사용자·프로젝트 폴더에서 같은 이름을 찾아 SKILL.md 본문을 비교합니다. 앱 동기화 파일도 읽지만 변경하지 않습니다. 별도 플러그인 저장소는 검사하지 않습니다.
 - stats는 AI가 used 명령으로 보고한 사용량입니다. 보고가 누락될 수 있습니다. 사용자 홈의 .ai-setup/counts.db에 날짜, 이름, 횟수만 저장합니다. 수동 기록 예시는 `python "$m" used ai-team design-review`입니다. 중복 기록에 주의하세요.
 

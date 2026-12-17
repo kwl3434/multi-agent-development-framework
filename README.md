@@ -27,7 +27,7 @@ curl -fsSL https://raw.githubusercontent.com/kwl3434/ai-setup/main/install.sh | 
    - Antigravity `~/.gemini/AGENTS.md`
 3. 스킬을 `~/.claude/skills`와 `~/.agents/skills`에 넣습니다.
    - `agy-design`: 디자인을 Antigravity에 맡기고 검사해서 합치기
-   - `codex-research`: 반복 조사를 Codex에 맡기고 출처 확인하기
+   - `verified-research`: 반복 조사를 Codex에 맡기고 출처 확인하기 (예전 `codex-research`를 대신합니다)
 
 ## 하지 않는 일
 
@@ -41,7 +41,7 @@ curl -fsSL https://raw.githubusercontent.com/kwl3434/ai-setup/main/install.sh | 
 
 ## 지우기
 
-위 세 지침 파일에서 `ai-setup:start`부터 `ai-setup:end`까지 지우고, 두 스킬 경로에서 아래 목록과 기존 agy-design, codex-research 폴더를 지우면 됩니다.
+위 세 지침 파일에서 `ai-setup:start`부터 `ai-setup:end`까지 지우고, 두 스킬 경로에서 아래 목록과 agy-design, 예전에 설치한 codex-research 폴더를 지우면 됩니다.
 
 ## 추가 스킬
 
@@ -56,7 +56,7 @@ curl -fsSL https://raw.githubusercontent.com/kwl3434/ai-setup/main/install.sh | 
 | simulation-test | 충돌과 대기 시간 검증 |
 | feedback-apply | 리뷰 분류와 수정 확인 |
 
-기존 설치자는 설치 명령을 다시 실행하세요. 같은 이름의 파일은 덮어쓰므로 직접 수정한 파일은 먼저 백업하세요.
+기존 설치자는 설치 명령을 다시 실행하고, `~/.claude/skills`와 `~/.agents/skills`에 남은 `codex-research` 폴더를 지우세요. 같은 이름의 파일은 덮어쓰므로 직접 수정한 파일은 먼저 백업하세요.
 보조 스크립트는 Python 3.10 이상을 권장합니다. 설치만으로 다른 AI 호출이나 배포가 실행되지는 않습니다.
 인수인계는 프로젝트에서 project-handoff를 요청하세요. 상태 파일은 로컬용이므로 .ai/를 Git 제외 목록에 추가하세요.
 
