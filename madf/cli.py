@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 
@@ -103,9 +104,9 @@ class App:
         left = need - given
         if left:
             for x in sorted(left):
-                print(self.t("need_" + x))
+                print(self.t("need_" + x), file=sys.stderr if self.args.json else sys.stdout)
             try:
-                answer = input(self.t("approve_question")) if sys.stdin.isatty() else None
+                answer = input(self.t("approve_question")) if sys.stdin.isatty() and not self.args.json else None
             except EOFError:
                 answer = None
             if answer is None:
@@ -189,7 +190,10 @@ class App:
 
     def ask(self):
         a = self.args
-        task = {"id": "task", "prompt": a.prompt, "type": a.type, "agent": a.agent or "", "review": a.review,
+        if bool(a.prompt) == bool(a.file):
+            raise plans.PlanError("ask: give a prompt or --file")
+        prompt = a.prompt or Path(a.file).read_text(encoding="utf-8-sig")
+        task = {"id": "task", "prompt": prompt, "verify": [shlex.split(c) for c in a.verify or []], "type": a.type, "agent": a.agent or "", "review": a.review,
                 "access": "write" if a.write else "read", "files": a.files or [], "fallback": not a.no_fallback}
         return self.execute(plans.load({"tasks": [task]}), a.workspace)
 
@@ -292,12 +296,14 @@ def parser():
     c.add_argument("--workspace", default=".")
     limits(c)
     c = sub.add_parser("ask", help="run one task")
-    c.add_argument("prompt")
+    c.add_argument("prompt", nargs="?")
+    c.add_argument("--file", help="read the prompt from a file")
     c.add_argument("--type", default="auto", choices=["auto", *plans.ROUTES])
     c.add_argument("--agent", choices=list(plans.AGENTS))
     c.add_argument("--no-fallback", action="store_true")
     c.add_argument("--write", action="store_true", help="allow file edits (needs approval)")
     c.add_argument("--files", nargs="+", help="patterns the task may change")
+    c.add_argument("--verify", action="append", metavar="COMMAND", help="check command, for example \"npm test\"; repeatable (needs approval)")
     c.add_argument("--review", action="store_true", help="another agent must approve")
     c.add_argument("--workspace", default=".")
     limits(c)

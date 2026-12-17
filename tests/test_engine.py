@@ -1,4 +1,6 @@
 """Integration tests: the real engine and CLI start real processes, with fake_cli.py in place of the vendors."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -10,7 +12,7 @@ import time
 import unittest
 from unittest import mock
 
-from madf import agents, plan
+from madf import agents, cli, plan
 from madf.engine import Engine
 from madf.security import SecurityError
 from madf.store import Store
@@ -126,6 +128,23 @@ class EngineTest(Base):
         for (_, end), (start, _) in zip(spans, spans[1:]):
             self.assertGreaterEqual(start, end)
         self.assertEqual(self.row()["changed"], "a.txt")
+
+    def test_ask_with_a_brief_file_and_checks(self):
+        (self.dir / "brief.md").write_text("Add a.txt. \ud55c\uae00", encoding="utf-8")
+        home = self.dir / "home"
+        (home / ".madf").mkdir(parents=True)
+        (home / ".madf/config.json").write_text(json.dumps(self.config), encoding="utf-8")
+        self.steps("codex", {"write": {"a.txt": "1"}})
+        run = ["ask", "--file", str(self.dir / "brief.md"), "--agent", "codex", "--write", "--files", "a.txt", "--workspace", str(self.ws),
+               "--verify", "git --version", "--json"]
+        with mock.patch.dict(os.environ, {"AI_SETUP_HOME": str(home)}), contextlib.redirect_stdout(io.StringIO()) as out, \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(cli.main(run + ["--approve", "write"]), 2)  # the check command needs its own approval
+            self.assertEqual(self.log(), [])
+            self.assertEqual(cli.main(run + ["--approve", "write,run"]), 0)
+        self.assertIn("\ud55c\uae00", self.log()[0]["prompt"])
+        self.assertIn("$ git --version", err.getvalue())
+        self.assertEqual(json.loads(out.getvalue())["status"], {"task": "done"})
 
     def test_used_up_plan_is_not_retried(self):
         self.steps("codex", {"fail": "code 429: Individual quota reached. Resets in 145h29m33s."})

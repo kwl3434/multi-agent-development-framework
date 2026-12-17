@@ -52,9 +52,19 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS、Linux | `bash ./install.sh` |
 
-インストーラーはファイルを検証したあと、三つのツールに共通の指示と 10 個のスキルを追加し、MADF を `~/.ai-setup/madf` にコピーします。指示ファイルに自分で書いた内容は残り、`.ai-setup.bak` にバックアップされます。同じ名前のスキルは上書きされるため、編集したものは先にバックアップしてください。
+インストーラーはファイルを検証したあと、三つのツールに共通の指示と 11 個のスキルを追加し、MADF を `~/.ai-setup/madf` にコピーします。指示ファイルに自分で書いた内容は残り、`.ai-setup.bak` にバックアップされます。同じ名前のスキルは上書きされるため、編集したものは先にバックアップしてください。
 
 エンジンだけを使う場合は、取得したフォルダーで `pip install .` を実行し、`madf` コマンドを使います。pip を使わない場合は、以下の `madf` を `python ~/.ai-setup/madf` に読み替えてください。
+
+## Claude Code から会話で頼む
+
+インストール後、いつものように Claude Code と会話し、`/madf` で始めます。
+
+```
+/madf レポート画面に CSV 書き出しを追加して
+```
+
+Claude が指示書を書き、MADF を通して Codex か Antigravity に作業を渡し、プロジェクトのチェックを実行し、変更を自分でレビューして報告します。一つの会話で完結します。ごく小さな修正は Claude が自分で行います。以下のコマンドは、スクリプトや大きな計画を動かすときに使います。
 
 ## 使い方
 
@@ -136,7 +146,7 @@ madf skills enable simulation-test
 madf skills audit
 ```
 
-収録: agy-design、ai-team、data-license、design-review、feedback-apply、project-handoff、safe-deploy、simulation-test、verified-research、web-walkthrough
+収録: agy-design、ai-team、data-license、design-review、feedback-apply、madf、project-handoff、safe-deploy、simulation-test、verified-research、web-walkthrough
 
 アンインストールするには、`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` の `ai-setup:start` から `ai-setup:end` までを削除し、`~/.claude/skills` と `~/.agents/skills` から上記のスキルフォルダーを、ホームから `~/.ai-setup` と `~/.madf` を削除してください。
 
