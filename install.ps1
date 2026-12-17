@@ -59,9 +59,15 @@ foreach ($rel in '.claude\CLAUDE.md', '.codex\AGENTS.md', '.gemini\AGENTS.md') {
     Write-Host "  지침  $path"
 }
 # Claude는 .claude\skills, Codex와 agy는 .agents\skills를 읽는다
+Save-SetupFile (Join-Path $root ".ai-setup/manage.py") (Get-SetupFile "manage.py")
 foreach ($file in 'agy-design/SKILL.md', 'ai-team/SKILL.md', 'codex-research/SKILL.md', 'data-license/SKILL.md', 'design-review/SKILL.md', 'feedback-apply/SKILL.md', 'project-handoff/SKILL.md', 'project-handoff/scripts/snapshot.py', 'safe-deploy/SKILL.md', 'safe-deploy/scripts/compare_live.py', 'simulation-test/SKILL.md', 'verified-research/SKILL.md', 'verified-research/scripts/check_quotes.py') {
     $text = Get-SetupFile "skills/$file"
-    foreach ($dir in '.claude/skills', '.agents/skills') { Save-SetupFile (Join-Path $root "$dir/$file") $text }
+    foreach ($dir in '.claude/skills', '.agents/skills') {
+        $tool = $dir.Split("/")[0]
+        $skill = $file.Split("/")[0]
+        if (Test-Path (Join-Path $root ".ai-setup/disabled/$tool/$skill")) { continue }
+        Save-SetupFile (Join-Path $root "$dir/$file") $text
+    }
     Write-Host "  스킬  $file"
 }
 

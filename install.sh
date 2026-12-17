@@ -45,9 +45,13 @@ TOOLS
     echo "  지침  $path"
   done
   # Claude는 .claude/skills, Codex와 agy는 .agents/skills를 읽는다
+  mkdir -p "$root/.ai-setup"
+  get manage.py > "$work/manage.py"
+  cp "$work/manage.py" "$root/.ai-setup/manage.py"
   for file in agy-design/SKILL.md ai-team/SKILL.md codex-research/SKILL.md data-license/SKILL.md design-review/SKILL.md feedback-apply/SKILL.md project-handoff/SKILL.md project-handoff/scripts/snapshot.py safe-deploy/SKILL.md safe-deploy/scripts/compare_live.py simulation-test/SKILL.md verified-research/SKILL.md verified-research/scripts/check_quotes.py; do
     get "skills/$file" > "$work/skill"
     for dir in .claude/skills .agents/skills; do
+      if [ -d "$root/.ai-setup/disabled/${dir%%/*}/${file%%/*}" ]; then continue; fi
       mkdir -p "$root/$dir/$(dirname "$file")"; cp "$work/skill" "$root/$dir/$file"
     done
     echo "  스킬  $file"
