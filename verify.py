@@ -4,8 +4,9 @@ from pathlib import Path
 import sys
 
 root = Path(__file__).resolve().parent
-files = [root / f for f in ("AGENTS.md", "manage.py", "install.sh", "install.ps1", "verify.py")]
-files.extend(p for p in (root / "skills").rglob("*") if p.suffix in {".py", ".md", ".mjs"})
+files = [root / f for f in ("AGENTS.md", "manage.py", "install.py", "install.sh", "install.ps1", "verify.py")]
+for folder in ("skills", "madf", "i18n"):
+    files.extend(p for p in (root / folder).rglob("*") if p.suffix in {".py", ".md", ".mjs", ".json"})
 entries = []
 for path in sorted(files):
     if path.resolve() != path:
