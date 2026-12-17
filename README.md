@@ -1,26 +1,49 @@
-# ai-setup
+# AI Team Setup
 
-새 컴퓨터에서 Claude Code, Codex, Antigravity(`agy`)를 한 번에 설치하고, 세 도구가 같은 지침과 협업 스킬을 쓰게 연결합니다.
+[English](README.en.md) · [스킬 관리](MANAGER.md) · [설치 검증과 릴리스](SECURITY.md)
+
+Claude Code, Codex, Antigravity에 공통 지침과 스킬 10개를 설치합니다. 아래 그림과 GIF는 협업 예시입니다. 실제 자동 실행 기록은 아닙니다.
+```mermaid
+flowchart LR
+  User --> Lead["Active assistant"]
+  Lead -->|Research| Codex
+  Lead -->|Design| Antigravity
+  Codex --> Review["Review + tests"]
+  Antigravity --> Review
+  Review --> User
+  User -->|Approval| Publish
+```
+
+![Example setup and collaboration](docs/demo.gif)
 
 ## 설치
 
-**Windows** (PowerShell)
+Git, Python 3.10 이상, Windows에서는 PowerShell 7을 권장합니다. 이미 저장소가 있다면 해당 폴더에서 시작하세요. 신뢰하는 커밋인지 확인하고 설치 코드를 검토하세요. 같은 이름의 스킬을 수정했다면 먼저 백업하세요.
+```sh
+git clone https://github.com/kwl3434/ai-team-setup.git
+cd ai-team-setup
+git log -1 --oneline
+```
+
+Windows PowerShell
 
 ```powershell
-irm https://raw.githubusercontent.com/kwl3434/ai-setup/main/install.ps1 | iex
+python -I verify.py
+pwsh -File ./install.ps1
 ```
 
-**Mac, Linux** (터미널)
+macOS or Linux
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/kwl3434/ai-setup/main/install.sh | bash
+python3 -I verify.py
+bash ./install.sh
 ```
 
-끝나면 연결 상태가 `[연결됨]`과 `[필요함]`으로 나옵니다. `[필요함]` 옆에 나온 명령을 입력해 로그인하세요. 로그인은 도구마다 한 번씩 직접 해야 합니다. 다시 실행하면 최신 지침과 스킬로 바뀝니다.
+검증에 실패하면 중단하세요. 기본 설치는 외부 프로그램을 내려받지 않습니다. 각 CLI는 별도로 설치하거나 [선택 설치](SECURITY.md)를 사용하세요. 도구별 로그인은 직접 진행합니다.
 
 ## 하는 일
 
-1. 없는 도구만 각 회사의 공식 설치 파일로 설치합니다.
+1. 기존 도구와 로그인 상태를 확인합니다.
 2. `AGENTS.md`의 공통 지침을 아래 파일에 넣습니다. 원래 있던 내용은 그대로 두고, 바꾸기 전 파일은 `.ai-setup.bak`으로 남깁니다.
    - Claude Code `~/.claude/CLAUDE.md`
    - Codex `~/.codex/AGENTS.md`
@@ -37,7 +60,7 @@ curl -fsSL https://raw.githubusercontent.com/kwl3434/ai-setup/main/install.sh | 
 
 ## 바꾸기
 
-지침은 `AGENTS.md`, 스킬은 `skills/`에서 고친 뒤 설치 명령을 다시 실행하세요. 이 저장소는 공개이므로 비밀 값과 개인 정보를 넣지 마세요.
+지침은 `AGENTS.md`, 스킬은 `skills/`에서 고친 뒤 변경 사항을 검토하고 python verify.py --write로 검증 목록을 갱신한 다음 재설치하세요. 이 저장소는 공개이므로 비밀 값과 개인 정보를 넣지 마세요.
 
 ## 지우기
 
@@ -62,3 +85,9 @@ curl -fsSL https://raw.githubusercontent.com/kwl3434/ai-setup/main/install.sh | 
 인수인계는 프로젝트에서 project-handoff를 요청하세요. 상태 파일은 로컬용이므로 .ai/를 Git 제외 목록에 추가하세요.
 
 [프로젝트별 활성화, 중복 검사, 사용 통계와 복구](MANAGER.md)
+
+## License
+
+[MIT](LICENSE) © 2026 kwl3434
+
+GitHub Actions용 [자동 검사 예제](docs/check.yml.example)는 별도 등록 후 실행됩니다.

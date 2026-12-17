@@ -1,0 +1,8 @@
+__pycache__/
+.ai/
+.env
+.env.*
+*.db
+*.db-*
+*.bak
+/ai-setup.zip

@@ -1,22 +1,30 @@
 #!/usr/bin/env bash
 # ai-setup: Claude Code, Codex, Antigravity(agy) 설치와 공통 지침·스킬 연결 (macOS, Linux)
-# 실행: curl -fsSL https://raw.githubusercontent.com/kwl3434/ai-setup/main/install.sh | bash
+# Run locally with bash ./install.sh
 # 여러 번 실행해도 된다. 기존 지침은 지우지 않고 ai-setup 구역만 바꾼다.
 set -euo pipefail
 main() {
-  base="${AI_SETUP_SOURCE:-https://raw.githubusercontent.com/kwl3434/ai-setup/main}"
+  base="$(cd "$(dirname "${BASH_SOURCE[0]:?Local installer required}")" && pwd)"
+  py=python3
+  python3 -I -c "import sys" >/dev/null 2>&1 || py=python
+  "$py" -I "$base/verify.py"
   root="${AI_SETUP_HOME:-$HOME}"
   export PATH="$PATH:$HOME/.local/bin"
   work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
-  get() { case "$base" in https://*) curl -fsSL "$base/$1" ;; *) cat "$base/$1" ;; esac; }
+  get() { cat "$base/$1"; }
   has() { command -v "$1" >/dev/null 2>&1; }
 
   printf '\n[1/3] 프로그램 설치\n'
   while read -r cmd url shell name; do
     if has "$cmd"; then echo "  있음  $name"
-    elif [ -n "${AI_SETUP_SKIP_INSTALL:-}" ]; then echo "  건너뜀  $name"
-    else echo "  설치 중  $name ($url)"
-      { curl -fsSL "$url" -o "$work/$cmd.sh" && "$shell" "$work/$cmd.sh" </dev/null; } || echo "  실패  $name"
+    elif [ -n "${AI_SETUP_SKIP_INSTALL:-}" ] || [ "${AI_SETUP_INSTALL_TOOLS:-}" != 1 ]; then echo "  선택 설치  $name"
+    else
+      key="AI_SETUP_SHA256_$(echo "$cmd" | tr a-z A-Z)"
+      expected="${!key:-}"
+      [[ "$expected" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "Missing $key"; return 1; }
+      curl --proto '=https' --proto-redir '=https' -fsSL "$url" -o "$work/$cmd.sh"
+      "$py" -I -c 'import hashlib,sys; sys.exit(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest()!=sys.argv[2].lower())' "$work/$cmd.sh" "$expected"
+      "$shell" "$work/$cmd.sh" </dev/null
     fi
   done <<'TOOLS'
 claude https://claude.ai/install.sh bash Claude Code
