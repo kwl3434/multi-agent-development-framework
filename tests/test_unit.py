@@ -33,6 +33,12 @@ class PlanTest(unittest.TestCase):
         p = plan.load(one(access="write", files=["src/*"], verify=[["python", "-V"]]))
         self.assertEqual(plan.load(json.loads(p.to_json())), p)
 
+    def test_examples(self):
+        for path in (ROOT / "examples").glob("*.json"):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if "tasks" in data:
+                plan.load(data)
+
     def test_classify_in_four_languages(self):
         for text, kind in (("Design a landing page layout", "design"), ("로그인 화면 디자인을 다듬어줘", "design"), ("设计登录界面", "design"),
                            ("ログイン画面のデザインを改善", "design"), ("경쟁 서비스 10곳을 조사해줘", "research"), ("调查竞争产品", "research"),

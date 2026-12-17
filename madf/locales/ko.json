@@ -44,6 +44,7 @@
   "ev_attempt_failed": "! {task}: {agent} 실패 ({error})",
   "ev_failed": "x {task}: 실패 ({error})",
   "ev_verify": "$ {command}",
+  "ev_read_changed": "! {task}: 읽기만 하는 동안 파일이 바뀌었습니다. 직접 바꾼 것이 아니면 확인하세요: {files}",
   "ev_skipped": "- {task}: 앞 작업이 실패해 건너뜀",
   "err_": "",
   "err_timeout": "시간 초과",

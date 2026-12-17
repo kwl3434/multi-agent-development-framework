@@ -6,3 +6,8 @@ __pycache__/
 *.db-*
 *.bak
 /ai-setup.zip
+/madf.zip
+build/
+dist/
+*.egg-info/
+/madf-plan.json

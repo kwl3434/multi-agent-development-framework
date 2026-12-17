@@ -152,6 +152,7 @@ class Engine:
             return self.login[name]
 
     def _attempts(self, t):
+        before = snapshot(self.workspace) if t.access == "write" else None  # one baseline for all tries
         last, feedback, tried = ("unavailable", "no installed and signed-in agent for this task", ""), "", False
         for name in candidates(t, self.config.get("routes")):
             if not self._usable(name):
@@ -165,7 +166,7 @@ class Engine:
                 if self.stop.is_set():
                     return "cancelled", "", name
                 self.on_event("started", task=t.id, agent=name, attempt=n + 1, type=t.routed_type())
-                kind, detail = self._attempt(t, name, feedback)
+                kind, detail = self._attempt(t, name, feedback, before)
                 if not kind:
                     return "", "", name
                 last = (kind, detail, name)
@@ -181,8 +182,7 @@ class Engine:
                     self.down.add(name)
         return last
 
-    def _attempt(self, t, name, feedback):
-        before = snapshot(self.workspace) if t.access == "write" else None
+    def _attempt(self, t, name, feedback, before):
         prompt = self._prompt(t, feedback)
         if security.has_secret(prompt):
             return "secret", "the assembled prompt contains something that looks like a secret"
@@ -225,7 +225,12 @@ class Engine:
                 if budget <= 0:
                     return Result(error="budget", detail="cost limit reached")
         started = time.time()
+        before = snapshot(self.workspace) if access == "read" else None
         r = self.agents[name].invoke(prompt, access, self.workspace, timeout, self.stop, budget)
+        if before is not None:
+            moved = changes(before, snapshot(self.workspace))
+            if moved:  # a warning, not a failure: the user may be editing at the same time
+                self.on_event("read_changed", task=t.id, agent=name, changed=moved)
         with self.lock:
             self.cost += r.cost or 0
             self.tokens += r.input_tokens + r.output_tokens

@@ -37,14 +37,14 @@ def run(argv, cwd, env, stdin="", timeout=600, stop=None):
     start = time.monotonic()
     flags = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
     proc = subprocess.Popen(argv, cwd=str(cwd), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, encoding="utf-8", errors="replace", **flags)
+                            stderr=subprocess.PIPE, **flags)
     box = {}
 
     def talk():
         try:
-            box["io"] = proc.communicate(stdin)
+            box["io"] = proc.communicate(stdin.encode("utf-8"))  # bytes, so Windows keeps \n as it is
         except (OSError, ValueError) as e:
-            box["io"] = ("", str(e))
+            box["io"] = (b"", str(e).encode())
 
     reader = threading.Thread(target=talk, daemon=True)
     reader.start()
@@ -59,6 +59,6 @@ def run(argv, cwd, env, stdin="", timeout=600, stop=None):
             kill_tree(proc)
             reader.join(10)
             break
-    out, err = box.get("io", ("", ""))
+    out, err = (b.decode("utf-8", "replace").replace("\r\n", "\n") for b in box.get("io", (b"", b"")))
     code = proc.poll()
-    return Output(-1 if code is None else code, out or "", err or "", time.monotonic() - start, timed_out, cancelled)
+    return Output(-1 if code is None else code, out, err, time.monotonic() - start, timed_out, cancelled)

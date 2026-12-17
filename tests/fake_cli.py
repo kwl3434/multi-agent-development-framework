@@ -42,6 +42,7 @@ else:
                       "usage": {"input_tokens": 100, "output_tokens": 5, "cache_read_tokens": 0}})
 sys.stdout.buffer.write(out.encode("utf-8"))
 sys.stderr.write(step.get("stderr", ""))
-with open(folder / "log.jsonl", "a", encoding="utf-8") as log:
-    log.write(json.dumps({"name": name, "args": args, "prompt": prompt, "start": start, "end": time.time(), "env": sorted(os.environ)}) + "\n")
+# One file per process: simultaneous appends to a shared file can overwrite each other on Windows.
+with open(folder / ("call-%020d-%d.log" % (int(start * 1e6), os.getpid())), "w", encoding="utf-8") as log:
+    log.write(json.dumps({"name": name, "args": args, "prompt": prompt, "start": start, "end": time.time(), "env": sorted(os.environ)}))
 sys.exit(step.get("exit", 0))

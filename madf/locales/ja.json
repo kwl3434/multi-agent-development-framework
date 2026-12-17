@@ -44,6 +44,7 @@
   "ev_attempt_failed": "! {task}: {agent} が失敗（{error}）",
   "ev_failed": "x {task}: 失敗（{error}）",
   "ev_verify": "$ {command}",
+  "ev_read_changed": "! {task}: 読み取りだけの処理中にファイルが変更されました。心当たりがなければ確認してください: {files}",
   "ev_skipped": "- {task}: 前のタスクが失敗したためスキップ",
   "err_": "",
   "err_timeout": "時間切れ",

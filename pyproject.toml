@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multi-agent-development-framework"
+description = "Run Claude Code, Codex and Antigravity as one team: routing, parallel work, retries, cross review and usage statistics"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+dynamic = ["version"]
+
+[project.scripts]
+madf = "madf.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/kwl3434/multi-agent-development-framework"
+
+[tool.setuptools]
+packages = ["madf"]
+
+[tool.setuptools.package-data]
+madf = ["locales/*.json"]
+
+[tool.setuptools.dynamic]
+version = { attr = "madf.__version__" }

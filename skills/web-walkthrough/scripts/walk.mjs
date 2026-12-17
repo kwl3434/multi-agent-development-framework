@@ -1,10 +1,30 @@
 // 흐름 파일대로 웹 서비스를 화면 크기·언어별로 여러 번 써 보고 문제를 모은다.
-// 사용: node walk.mjs 흐름.mjs --project 폴더 --url 주소 --out 캡처폴더 [--only 크기/언어/번째] [--live]
-import { mkdirSync } from 'node:fs';
+// Walk through a web service at several screen sizes and languages and collect problems.
+// usage: node walk.mjs flow.mjs --project folder --url address --out shots [--only size/lang/run] [--live]
+import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+
+// Korean output for Korean installs (and installs older than MADF), English for everyone else.
+const korean = () => {
+  let lang = process.env.MADF_LANG;
+  try {
+    lang ||= readFileSync(join(process.env.AI_SETUP_HOME || homedir(), '.ai-setup', 'lang'), 'utf8');
+  } catch {
+    // not saved: Korean, as before
+  }
+  return (lang || 'ko').trim().toLowerCase().startsWith('ko');
+};
+const KO = korean();
+const m = (ko, en) => (KO ? ko : en);
+// Labels produced inside the page, where m() is not available
+const EN = {
+  '가로 넘침': 'overflow', 말줄임표: 'ellipsis', '글자 잘림': 'clipped text', '안 보임': 'not visible', '화면 밖': 'off screen',
+  '화면 오류': 'page error', '요청 실패': 'request failed', '콘솔 오류': 'console error', 막힘: 'stuck',
+};
 
 const stop = (message) => {
   console.error(message);
@@ -28,11 +48,13 @@ try {
 }
 const { values: opt, positionals } = args;
 if (!positionals[0] || !opt.url || !opt.out) {
-  stop('사용: node walk.mjs 흐름.mjs --project 폴더 --url 주소 --out 캡처폴더 [--only 크기/언어/번째] [--live]');
+  stop('usage: node walk.mjs flow.mjs --project folder --url address --out shots [--only size/lang/run] [--live]');
 }
-if (!URL.canParse(opt.url)) stop(`주소가 잘못됐습니다: ${opt.url}`);
+if (!URL.canParse(opt.url)) stop(m('주소가 잘못됐습니다: ', 'Invalid address: ') + opt.url);
 const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(opt.url).hostname);
-if (!isLocal && !opt.live) stop('내 컴퓨터 주소가 아닙니다. 실제 서비스에서 돌려도 되는지 확인하고 --live를 붙이세요.');
+if (!isLocal && !opt.live) {
+  stop(m('내 컴퓨터 주소가 아닙니다. 실제 서비스에서 돌려도 되는지 확인하고 --live를 붙이세요.', 'This is not a local address. Make sure it is fine to run on the live service, then add --live.'));
+};
 
 const require = createRequire(join(resolve(opt.project), 'package.json'));
 let chromium;
@@ -43,14 +65,14 @@ for (const name of ['@playwright/test', 'playwright', 'playwright-core']) {
     // 다음 이름을 찾는다
   }
 }
-if (!chromium) stop(`Playwright가 없습니다: ${resolve(opt.project)}`);
+if (!chromium) stop(m('Playwright가 없습니다: ', 'Playwright not found: ') + resolve(opt.project));
 
 const plan = (await import(pathToFileURL(resolve(positionals[0])))).default;
-if (typeof plan?.flow !== 'function') stop('흐름 파일에 export default { flow }가 없습니다.');
+if (typeof plan?.flow !== 'function') stop(m('흐름 파일에 export default { flow }가 없습니다.', 'The flow file has no export default { flow }.'));
 const sizes = plan.sizes ?? [
   ['PC', 1280, 900],
-  ['노트북', 1278, 800],
-  ['휴대폰', 375, 812],
+  [m('노트북', 'laptop'), 1278, 800],
+  [m('휴대폰', 'phone'), 375, 812],
 ];
 const jobs = sizes
   .flatMap(([name, width, height]) =>
@@ -60,13 +82,13 @@ const jobs = sizes
   )
   .map((job) => ({ ...job, id: `${job.size.name}/${job.lang}/${job.run}` }))
   .filter((job) => !opt.only || job.id === opt.only || job.id.startsWith(`${opt.only}/`));
-if (!jobs.length) stop(`맞는 조합이 없습니다: ${opt.only}`);
+if (!jobs.length) stop(m('맞는 조합이 없습니다: ', 'No matching combination: ') + opt.only);
 
 let browser;
 for (const channel of ['chrome', 'msedge', undefined]) {
   browser ??= await chromium.launch({ channel }).catch(() => null);
 }
-if (!browser) stop('열 수 있는 브라우저가 없습니다.');
+if (!browser) stop(m('열 수 있는 브라우저가 없습니다.', 'No browser could be opened.'));
 mkdirSync(opt.out, { recursive: true });
 
 // 조합마다 같은 무작위 값이 나오게 한다 (내 컴퓨터 주소에서만)
@@ -139,9 +161,13 @@ for (const job of jobs) {
     serviceWorkers: 'block',
   });
   const file = (name) => join(opt.out, `${job.id}-${name}`.replace(/[^\p{L}\p{N}.-]+/gu, '_') + '.png');
-  let step = '시작';
+  let step = m('시작', 'start');
   // 같은 문제는 한 줄로 묶고 가장 심한 경우를 남긴다. 새로 찾았거나 더 심하면 true
   const add = (kind, detail, shot, size = 0) => {
+    if (!KO) {
+      kind = EN[kind] ?? kind;
+      detail = detail.replace('(아래 끝 ', '(bottom ').replace(', 화면 높이 ', ', screen height ');
+    }
     // 언어마다 다른 글자와 숫자는 빼고 같은 문제인지 본다
     const key = `${kind}|${detail.replace(/"[^"]*"|\d+/g, '#')}`;
     const p = problems.get(key) ?? { kind, size: -1, jobs: new Set(), steps: new Set() };
@@ -195,24 +221,29 @@ for (const job of jobs) {
       await plan.flow({ ...job, page, check });
       finished++;
     } catch (e) {
-      const shot = file('막힘');
-      add('막힘', `${step} 다음: ${e.message.replace(/\u001b\[\d+m/g, '').split('\n').slice(0, 3).join(' ')}`, shot);
+      const shot = file(m('막힘', 'stuck'));
+      add('막힘', `${m(`${step} 다음`, `after ${step}`)}: ${e.message.replace(/\u001b\[\d+m/g, '').split('\n').slice(0, 3).join(' ')}`, shot);
       await page.screenshot({ path: shot }).catch(() => {});
     }
-    await page.screenshot({ path: file('끝'), fullPage: true }).catch(() => {});
+    await page.screenshot({ path: file(m('끝', 'end')), fullPage: true }).catch(() => {});
   } finally {
     await context.close();
   }
 }
 await browser.close();
 
-console.log(`끝까지 간 횟수 ${finished}/${jobs.length}, 화면 검사 ${checks}번, 문제 ${problems.size}가지`);
+console.log(
+  m(
+    `끝까지 간 횟수 ${finished}/${jobs.length}, 화면 검사 ${checks}번, 문제 ${problems.size}가지`,
+    `completed ${finished}/${jobs.length}, screen checks ${checks}, problems ${problems.size}`,
+  ),
+);
 for (const p of problems.values()) {
   console.log(`\n[${p.kind}] ${p.detail}`);
-  console.log(`  나온 곳: ${[...p.steps].join(', ')}`);
-  console.log(`  ${p.jobs.size}/${jobs.length}번: ${[...p.jobs].join(', ')}`);
-  console.log(`  가장 심한 조합: ${p.worst}${p.shot ? `, 캡처: ${p.shot}` : ''}`);
+  console.log(`  ${m('나온 곳', 'seen at')}: ${[...p.steps].join(', ')}`);
+  console.log(`  ${p.jobs.size}/${jobs.length}${m('번', ' runs')}: ${[...p.jobs].join(', ')}`);
+  console.log(`  ${m('가장 심한 조합', 'worst')}: ${p.worst}${p.shot ? `, ${m('캡처', 'screenshot')}: ${p.shot}` : ''}`);
 }
-if (blocked.size) console.log(`\n막은 요청:\n  ${[...blocked].join('\n  ')}`);
-if (!checks) stop('\ncheck를 한 번도 부르지 않아 화면을 검사하지 못했습니다.');
+if (blocked.size) console.log(`\n${m('막은 요청', 'blocked requests')}:\n  ${[...blocked].join('\n  ')}`);
+if (!checks) stop(m('\ncheck를 한 번도 부르지 않아 화면을 검사하지 못했습니다.', '\ncheck was never called, so no screen was inspected.'));
 process.exit(problems.size ? 1 : 0);

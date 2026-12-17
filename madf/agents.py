@@ -53,6 +53,7 @@ class Agent:
     login_args: tuple = ()
     own_env: tuple = ()
     prompt_limit = 400_000
+    notes: dict = {}  # extra instructions per access level
 
     def __init__(self, settings=None):
         self.settings = settings or {}
@@ -104,6 +105,7 @@ class Agent:
         base = self.base()
         if not base:
             return Result(error="missing", detail=self.binary)
+        prompt += self.notes.get(access, "")
         if len(prompt) > self.prompt_limit:
             return Result(error="prompt_too_long", detail=str(len(prompt)))
         args, stdin = self.command(access, Path(workspace), prompt, budget)
@@ -149,6 +151,7 @@ class Claude(Agent):
     name, label, binary = "claude", "Claude Code", "claude"
     login_args = ("auth", "status")
     own_env = ("ANTHROPIC_", "CLAUDE_")
+    notes = {"write": "\n\nYou have file tools but no shell. MADF runs the checks."}
 
     def command(self, access, workspace, prompt, budget):
         # No shell tool is offered. The engine runs approved checks itself.
@@ -214,6 +217,11 @@ class Antigravity(Agent):
     name, label, binary = "antigravity", "Antigravity", "agy"
     login_args = ("login", "--status")
     own_env = ("GEMINI_", "GOOGLE_", "ANTIGRAVITY_")
+    # Seen with agy 1.5.32: the default mode edits files without asking, so read tasks must use plan mode. There it answers with
+    # "may I proceed?" unless told otherwise. Any shell call ends a headless run with no answer.
+    notes = {"read": "\n\nThis is a question, not a change request. Answer directly in your reply. Do not write an implementation "
+                     "plan or ask for approval. Use file tools only, never shell commands.",
+             "write": "\n\nUse file tools only, never shell commands. MADF runs the checks."}
     # The prompt is a command line argument, and Windows limits the whole line to 32,767 characters.
     prompt_limit = 24_000 if os.name == "nt" else 100_000
 

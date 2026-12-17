@@ -1,6 +1,6 @@
 # 프로젝트별 스킬 관리
 
-Python 3.10 이상과 Git이 필요합니다. 설치 후 해당 프로젝트의 최상위 폴더에서 실행하세요.
+Python 3.9 이상과 Git이 필요합니다. `madf skills 명령`으로도 같은 기능을 쓸 수 있습니다. 설치 후 해당 프로젝트의 최상위 폴더에서 실행하세요.
 Windows PowerShell 예시입니다. macOS와 Linux에서는 python 대신 python3를 쓰고 첫 줄을 m="$HOME/.ai-setup/manage.py"로 바꾸세요.
 
 ```powershell

@@ -41,8 +41,7 @@ class Base(unittest.TestCase):
         (self.dir / (name + ".json")).write_text(json.dumps(steps), encoding="utf-8")
 
     def log(self):
-        f = self.dir / "log.jsonl"
-        return [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines()] if f.exists() else []
+        return [json.loads(f.read_text(encoding="utf-8")) for f in sorted(self.dir.glob("call-*.log"))]
 
     def engine(self, **kw):
         return Engine(agents.build(self.config), self.store, self.ws, self.config, on_event=lambda k, **i: self.events.append((k, i)), **kw)
@@ -127,6 +126,18 @@ class EngineTest(Base):
         for (_, end), (start, _) in zip(spans, spans[1:]):
             self.assertGreaterEqual(start, end)
         self.assertEqual(self.row()["changed"], "a.txt")
+
+    def test_changes_add_up_over_retries(self):
+        self.steps("codex", {"write": {"a.txt": "1"}}, {"write": {"b.txt": "1"}})
+        self.steps("claude", {"text": '{"verdict": "reject", "issues": ["more"]}'})
+        self.go({"access": "write", "files": ["*.txt"], "review": True})
+        self.assertEqual(self.row()["changed"], "a.txt\nb.txt")
+        self.assertIn("a.txt\nb.txt", self.log()[-1]["prompt"])
+
+    def test_read_task_that_writes_is_reported(self):
+        self.steps("codex", {"write": {"sneaky.txt": "x"}})
+        self.go({})
+        self.assertIn(("read_changed", ["sneaky.txt"]), [(k, i.get("changed")) for k, i in self.events])
 
     def test_change_outside_allowed_files_stops(self):
         for path in ("other.txt", ".git/hooks/pre-commit"):

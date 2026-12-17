@@ -69,8 +69,10 @@ class App:
             line = t("ev_" + kind, task=info["task"], agent=self.agents[info["agent"]].label, error=t("err_" + info.get("error", "")))
         elif kind == "failed":
             line = t("ev_failed", task=info["task"], error=t("err_" + info["error"])) + ("\n    " + info["detail"].replace("\n", "\n    ") if info["detail"] else "")
+        elif kind == "read_changed":
+            line = t("ev_read_changed", task=info["task"], files=", ".join(info["changed"][:10]))
         elif kind == "verify":
-            line = t("ev_verify", command=info["command"])
+            line = t("ev_verify", command=info["command"].splitlines()[0][:120])
         else:
             line = t("ev_skipped", task=info["task"])
         print(line, file=sys.stderr if self.args.json else sys.stdout, flush=True)
@@ -255,8 +257,11 @@ class App:
 
 def skills(arguments):
     """The original skill manager, unchanged: ~/.ai-setup/manage.py, or manage.py in a checkout."""
-    root = Path(__file__).resolve().parent.parent
-    return subprocess.call([sys.executable, str(root / "manage.py"), *arguments])
+    for folder in (Path(__file__).resolve().parent.parent, i18n.home() / ".ai-setup"):  # the second covers pip installs
+        if (folder / "manage.py").is_file():
+            return subprocess.call([sys.executable, str(folder / "manage.py"), *arguments])
+    print("madf: run the installer first (install.ps1 or install.sh)", file=sys.stderr)
+    return 2
 
 
 def parser():

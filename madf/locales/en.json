@@ -44,6 +44,7 @@
   "ev_attempt_failed": "! {task}: {agent} failed ({error})",
   "ev_failed": "x {task}: failed ({error})",
   "ev_verify": "$ {command}",
+  "ev_read_changed": "! {task}: files changed during a read-only step. If it was not you, check them: {files}",
   "ev_skipped": "- {task}: skipped because an earlier task failed",
   "err_": "",
   "err_timeout": "time limit",

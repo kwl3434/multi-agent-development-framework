@@ -1,0 +1,28 @@
+{
+  "jobs": 3,
+  "routes": {
+    "design": [
+      "antigravity",
+      "claude"
+    ]
+  },
+  "agents": {
+    "antigravity": {
+      "enabled": true
+    }
+  },
+  "policy": {
+    "max_access": "write",
+    "allow_verify": [
+      [
+        "python",
+        "-m",
+        "unittest"
+      ],
+      [
+        "npm",
+        "test"
+      ]
+    ]
+  }
+}
