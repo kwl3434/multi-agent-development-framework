@@ -45,12 +45,12 @@ TOOLS
     echo "  지침  $path"
   done
   # Claude는 .claude/skills, Codex와 agy는 .agents/skills를 읽는다
-  for skill in agy-design codex-research; do
-    get "skills/$skill/SKILL.md" > "$work/skill"
+  for file in agy-design/SKILL.md ai-team/SKILL.md codex-research/SKILL.md data-license/SKILL.md design-review/SKILL.md feedback-apply/SKILL.md project-handoff/SKILL.md project-handoff/scripts/snapshot.py safe-deploy/SKILL.md safe-deploy/scripts/compare_live.py simulation-test/SKILL.md verified-research/SKILL.md verified-research/scripts/check_quotes.py; do
+    get "skills/$file" > "$work/skill"
     for dir in .claude/skills .agents/skills; do
-      mkdir -p "$root/$dir/$skill"; cp "$work/skill" "$root/$dir/$skill/SKILL.md"
+      mkdir -p "$root/$dir/$(dirname "$file")"; cp "$work/skill" "$root/$dir/$file"
     done
-    echo "  스킬  $skill"
+    echo "  스킬  $file"
   done
 
   printf '\n[3/3] 연결 확인\n'

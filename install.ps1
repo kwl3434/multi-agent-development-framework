@@ -59,10 +59,10 @@ foreach ($rel in '.claude\CLAUDE.md', '.codex\AGENTS.md', '.gemini\AGENTS.md') {
     Write-Host "  지침  $path"
 }
 # Claude는 .claude\skills, Codex와 agy는 .agents\skills를 읽는다
-foreach ($skill in 'agy-design', 'codex-research') {
-    $text = Get-SetupFile "skills/$skill/SKILL.md"
-    foreach ($dir in '.claude\skills', '.agents\skills') { Save-SetupFile (Join-Path $root "$dir\$skill\SKILL.md") $text }
-    Write-Host "  스킬  $skill"
+foreach ($file in 'agy-design/SKILL.md', 'ai-team/SKILL.md', 'codex-research/SKILL.md', 'data-license/SKILL.md', 'design-review/SKILL.md', 'feedback-apply/SKILL.md', 'project-handoff/SKILL.md', 'project-handoff/scripts/snapshot.py', 'safe-deploy/SKILL.md', 'safe-deploy/scripts/compare_live.py', 'simulation-test/SKILL.md', 'verified-research/SKILL.md', 'verified-research/scripts/check_quotes.py') {
+    $text = Get-SetupFile "skills/$file"
+    foreach ($dir in '.claude/skills', '.agents/skills') { Save-SetupFile (Join-Path $root "$dir/$file") $text }
+    Write-Host "  스킬  $file"
 }
 
 Write-Host "`n[3/3] 연결 확인"
