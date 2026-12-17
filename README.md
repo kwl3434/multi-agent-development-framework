@@ -10,7 +10,7 @@ It uses the CLIs you already installed and signed in to. There is no server and 
 
 <img src="assets/run.en.gif" width="800" alt="MADF">
 
-A real run, sped up from 17 minutes. Claude Code and Codex built a meeting planner. Every version passed the 90 tests, but Codex found times that were wrong or could not be chosen and sent the page back twice. Antigravity ran out of its plan limit on the way, so MADF moved its work to Claude Code. Review texts in the video are shortened. [Full story, plan and result](examples/meeting-planner)
+A real run, sped up from 17 minutes. Claude Code and Codex built a meeting planner. Every version passed the 90 tests, but Codex found times that were wrong or could not be chosen and sent the page back twice. Antigravity ran out of its plan limit on the way, so MADF moved its work to Claude Code. Review texts in the video are shortened. [Full story, plan and result](examples/meeting-planner) MADF is not a way to save tokens: here it used about twice as many as one agent and took longer, and a second run missed this problem. [Measured comparison](examples/meeting-planner/COMPARISON.md)
 
 ```mermaid
 flowchart LR

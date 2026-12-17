@@ -220,10 +220,13 @@ class Antigravity(Agent):
     login_args = ("login", "--status")
     own_env = ("GEMINI_", "GOOGLE_", "ANTIGRAVITY_")
     # Seen with agy 1.5.32: the default mode edits files without asking, so read tasks must use plan mode. There it answers with
-    # "may I proceed?" unless told otherwise. Any shell call ends a headless run with no answer.
+    # "may I proceed?" unless told otherwise. Any shell call ends a headless run with no answer,
+    # and so does reading outside the workspace, which it does for installed skills when the task sounds like one.
     notes = {"read": "\n\nThis is a question, not a change request. Answer directly in your reply. Do not write an implementation "
-                     "plan or ask for approval. Use file tools only, never shell commands.",
-             "write": "\n\nUse file tools only, never shell commands. MADF runs the checks."}
+                     "plan or ask for approval. Use file tools only, never shell commands. Read only files inside the current "
+                     "folder: no skills, no files from the home folder.",
+             "write": "\n\nUse file tools only, never shell commands. MADF runs the checks. Read only files inside the current folder: "
+                      "no skills, no files from the home folder."}
     # The prompt is a command line argument, and Windows limits the whole line to 32,767 characters.
     prompt_limit = 24_000 if os.name == "nt" else 100_000
 

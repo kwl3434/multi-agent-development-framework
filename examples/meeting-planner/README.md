@@ -16,7 +16,7 @@ Usage: Claude Code 7 calls and $2.59 as reported by the CLI, Codex 4 calls, Anti
 
 Afterwards we opened the result in Chrome at desktop and phone width, and checked the 21:45 case, copying, the arrow keys and a daylight saving date.
 
-What this does not show: one run proves little, other runs will differ, and a single agent was not measured for comparison. Antigravity finished nothing here. MADF also retried twice after the plan limit, which it no longer does.
+What this does not show: one run proves little. In a second run all three agents finished their work, but the reviewer missed the 21:45 problem. See the [comparison with one agent](COMPARISON.md). Antigravity finished nothing in this first run. MADF also retried twice after the plan limit, which it no longer does.
 
 ## Open the result
 

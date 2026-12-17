@@ -10,7 +10,7 @@ MADF 让 Claude Code、Codex 和 Antigravity 在你自己的电脑上像一个�
 
 <img src="assets/run.zh-CN.gif" width="800" alt="MADF">
 
-这是一次真实运行，原时长 17 分钟，已快进。Claude Code 和 Codex 做出了一个跨时区会议时间工具。每个版本都通过了 90 项测试，但 Codex 发现有的时间不对、有的时间无法选择，两次退回。途中 Antigravity 的订阅额度用完，MADF 把它的工作转给了 Claude Code。视频中的审查意见经过缩短和翻译。[完整过程、计划和成果](examples/meeting-planner)（英文）
+这是一次真实运行，原时长 17 分钟，已快进。Claude Code 和 Codex 做出了一个跨时区会议时间工具。每个版本都通过了 90 项测试，但 Codex 发现有的时间不对、有的时间无法选择，两次退回。途中 Antigravity 的订阅额度用完，MADF 把它的工作转给了 Claude Code。视频中的审查意见经过缩短和翻译。[完整过程、计划和成果](examples/meeting-planner)（英文）MADF 并不节省 token：在这个任务中，它用的 token 约为单个 AI 的两倍，耗时也更长，而且第二次运行漏掉了这个问题。[实测对比](examples/meeting-planner/COMPARISON.md)（英文）
 
 ```mermaid
 flowchart LR

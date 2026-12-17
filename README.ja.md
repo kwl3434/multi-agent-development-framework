@@ -10,7 +10,7 @@ MADF は、自分のパソコンで Claude Code、Codex、Antigravity を一つ�
 
 <img src="assets/run.ja.gif" width="800" alt="MADF">
 
-17 分かかった実際の実行を早送りした動画です。Claude Code と Codex が、各国の会議時間を決めるウェブ画面を作りました。どの版も 90 件のテストに合格しましたが、Codex が誤った時間や選べない時間を見つけ、2 回差し戻しました。途中で Antigravity がプランの上限に達したため、MADF はその作業を Claude Code に回しました。動画内のレビュー文は短く翻訳したものです。[全過程、計画、成果物](examples/meeting-planner)（英語）
+17 分かかった実際の実行を早送りした動画です。Claude Code と Codex が、各国の会議時間を決めるウェブ画面を作りました。どの版も 90 件のテストに合格しましたが、Codex が誤った時間や選べない時間を見つけ、2 回差し戻しました。途中で Antigravity がプランの上限に達したため、MADF はその作業を Claude Code に回しました。動画内のレビュー文は短く翻訳したものです。[全過程、計画、成果物](examples/meeting-planner)（英語） MADF はトークンを節約する道具ではありません。この作業では AI 単独の約 2 倍のトークンを使い、時間も長くかかり、2 回目の実行ではこの問題を見逃しました。[測定比較](examples/meeting-planner/COMPARISON.md)（英語）
 
 ```mermaid
 flowchart LR

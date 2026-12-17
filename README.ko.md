@@ -10,7 +10,7 @@ MADF는 내 컴퓨터에서 Claude Code, Codex, Antigravity를 한 팀처럼 움
 
 <img src="assets/run.ko.gif" width="800" alt="MADF">
 
-17분 걸린 실제 실행을 빨리 감은 영상입니다. Claude Code와 Codex가 여러 나라 회의 시간을 잡는 웹 화면을 만들었습니다. 모든 버전이 테스트 90개를 통과했지만, Codex가 틀린 시간과 고를 수 없는 시간을 찾아 두 번 돌려보냈습니다. 도중에 Antigravity의 구독 한도가 다 차서 MADF가 그 일을 Claude Code로 넘겼습니다. 영상 속 검토 글은 줄여서 번역했습니다. [전체 과정, 계획, 결과물](examples/meeting-planner) (영어)
+17분 걸린 실제 실행을 빨리 감은 영상입니다. Claude Code와 Codex가 여러 나라 회의 시간을 잡는 웹 화면을 만들었습니다. 모든 버전이 테스트 90개를 통과했지만, Codex가 틀린 시간과 고를 수 없는 시간을 찾아 두 번 돌려보냈습니다. 도중에 Antigravity의 구독 한도가 다 차서 MADF가 그 일을 Claude Code로 넘겼습니다. 영상 속 검토 글은 줄여서 번역했습니다. [전체 과정, 계획, 결과물](examples/meeting-planner) (영어) MADF는 토큰을 아끼는 도구가 아닙니다. 이 작업에서는 AI 하나보다 토큰을 약 두 배 썼고 더 오래 걸렸으며, 두 번째 실행에서는 이 문제를 놓쳤습니다. [측정 비교](examples/meeting-planner/COMPARISON.md) (영어)
 
 ```mermaid
 flowchart LR
