@@ -22,3 +22,24 @@ Same [SPEC.md](start/SPEC.md), two runs each, 17 December 2026, Windows 11. The 
 - Two runs of one small task show a tendency, not a rule.
 
 A small task with a clear specification is a good fit for one agent. MADF is worth trying when a second opinion matters more than tokens, when one plan runs out halfway, or when work has to be split across plans.
+
+## `/madf` from Claude Code
+
+Same spec, two runs on the same day. One `/madf` line was typed in Claude Code. Claude wrote the brief, Codex built it through MADF, and the same Claude reviewed and fixed the result.
+
+| | `/madf` run 1 | `/madf` run 2 | Claude alone, average | Full plan above, average |
+|---|---|---|---|---|
+| Time | 7:02 | about 9 min (32:01 until exit) | 6:32 | 16:11 |
+| All tokens | 846,767 | 1,033,239 | 490,395 | 973,381 |
+| Tokens without cache reads | 93,708 | 104,643 | 108,718 | 389,288 |
+| Cost reported by Claude Code | $0.78 | $1.01 | $1.51 | $2.10 |
+| Time calculations right (3,000 cases) | 100% | 100% | 100% | 100% |
+| Page, 9 general checks | 9 | 9 | 9 | 8.75 |
+| Only common time 21:45 can be chosen | no | no | no | 1 of 2 |
+| Common hours never include night | no | no | no | 1 of 2 |
+| A repeated hour can be told apart in the text | no | no | yes | yes |
+
+- **Claude usage was about 40% lower than Claude alone,** because Codex wrote the code. That work moved to the Codex plan; it did not disappear.
+- The review fixed several small page problems in each run, but missed the same quarter-hour problems as a single agent.
+- In run 2 a test browser that Claude had started hung until its time limit. The result was ready after about 9 minutes, which is an estimate from the log. The skill now tells Claude to set a time limit.
+- These runs used the first version of the skill. Claude was allowed to run only a short list of commands, so in run 1 it could not open the page.

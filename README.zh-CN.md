@@ -66,6 +66,8 @@ cd multi-agent-development-framework
 
 Claude 写好任务说明，通过 MADF 交给 Codex 或 Antigravity，运行项目检查，亲自审查改动并汇报。整个过程都在一个对话里。很小的修改由 Claude 自己完成。下面的命令适合脚本和较大的计划。
 
+在两次小型试验中，由于代码由 Codex 编写，Claude 的用量比只用 Claude 时少约 40%。两个 AI 合计的 token 更多。[测量结果](examples/meeting-planner/COMPARISON.md)
+
 ## 使用
 
 ```sh

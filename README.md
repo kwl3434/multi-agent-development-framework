@@ -66,6 +66,8 @@ After installing, talk to Claude Code as usual and start with `/madf`:
 
 Claude writes the brief, hands the work to Codex or Antigravity through MADF, runs your checks, reviews the changes itself and reports back. You stay in one conversation. It does very small changes itself. The commands below are for scripts and for larger plans.
 
+In two small trials Claude usage was about 40% lower than with Claude alone, because Codex wrote the code. Total tokens across both were higher. [Numbers](examples/meeting-planner/COMPARISON.md)
+
 ## Use
 
 ```sh

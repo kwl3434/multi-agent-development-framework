@@ -52,9 +52,15 @@ class App:
         self.t = i18n.Messages(args.lang)
         self.config = load_config()
         self.agents = build(self.config)
+        self.opened = []
 
     def store(self):
-        return Store(config_folder())
+        self.opened.append(Store(config_folder()))
+        return self.opened[-1]
+
+    def close(self):
+        while self.opened:
+            self.opened.pop().close()
 
     def event(self, kind, **info):
         t = self.t
@@ -336,8 +342,13 @@ def main(argv=None):
         return skills(argv[1:])
     args = parser().parse_args(argv)
     args.json = getattr(args, "json", False)
+    app = None
     try:
-        return getattr(App(args), args.command)()
+        app = App(args)
+        return getattr(app, args.command)()
     except (plans.PlanError, SecurityError, OSError, json.JSONDecodeError) as e:
         print("madf: " + redact(str(e)), file=sys.stderr)
         return 2
+    finally:
+        if app:
+            app.close()
