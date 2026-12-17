@@ -8,6 +8,18 @@ MADF runs Claude Code, Codex and Antigravity as one team on your own computer. I
 
 It uses the CLIs you already installed and signed in to. There is no server and nothing to install besides Python.
 
+Try it in a minute. No account, no API key, nothing to install besides Git and Python:
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+python -m madf demo     # macOS, Linux: python3
+```
+
+<img src="assets/demo.en.gif" width="800" alt="madf demo">
+
+One agent adds a coupon and the test passes. Another agent notices that 10% off $200 gives $190, sends it back, and approves the fix. The demo runs the real engine with scripted answers. It works in a temporary folder and sends nothing.
+
 ```mermaid
 flowchart LR
   Plan["Plan or single task"] --> Approve{"Your approval"}

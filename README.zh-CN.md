@@ -8,6 +8,18 @@ MADF 让 Claude Code、Codex 和 Antigravity 在你自己的电脑上像一个�
 
 它直接使用你已安装并登录的 CLI。没有服务器，除 Python 外无需安装其他东西。
 
+一分钟即可试用。无需账号和 API 密钥，只要有 Git 和 Python：
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+python -m madf demo     # macOS, Linux: python3
+```
+
+<img src="assets/demo.zh-CN.gif" width="800" alt="madf demo">
+
+一个 AI 添加了优惠券功能，测试也通过了。另一个 AI 发现 $200 减 10% 得到 $190，将其退回，并在修正后批准。演示使用真实引擎和预先写好的回答，只在临时文件夹中工作，不会发送任何内容。
+
 ```mermaid
 flowchart LR
   Plan["计划或单个任务"] --> Approve{"你的批准"}

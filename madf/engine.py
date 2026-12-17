@@ -172,8 +172,9 @@ class Engine:
                 last = (kind, detail, name)
                 if kind in FATAL:
                     return last
-                self.on_event("attempt_failed", task=t.id, agent=name, error=kind)
-                if kind in ("verify_failed", "expect_failed", "review_rejected"):
+                fixable = kind in ("verify_failed", "expect_failed", "review_rejected")
+                self.on_event("attempt_failed", task=t.id, agent=name, error=kind, detail=security.redact(clip(detail, 600)) if fixable else "")
+                if fixable:
                     feedback = detail
                 if kind in SWITCH:
                     break

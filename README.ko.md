@@ -8,6 +8,18 @@ MADF는 내 컴퓨터에서 Claude Code, Codex, Antigravity를 한 팀처럼 움
 
 이미 설치하고 로그인한 CLI를 그대로 씁니다. 서버가 없고, Python 말고 더 설치할 것도 없습니다.
 
+1분이면 써 볼 수 있습니다. 계정도 API 키도 필요 없고, Git과 Python만 있으면 됩니다.
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+python -m madf demo     # macOS, Linux: python3
+```
+
+<img src="assets/demo.ko.gif" width="800" alt="madf demo">
+
+한 AI가 쿠폰 기능을 넣고 테스트도 통과합니다. 그런데 다른 AI가 $200에서 10% 할인한 값이 $190인 것을 보고 돌려보낸 뒤, 고친 결과를 승인합니다. 체험 모드는 진짜 엔진에 미리 준비한 AI 답변을 넣어 돌립니다. 임시 폴더에서만 작업하고 아무것도 전송하지 않습니다.
+
 ```mermaid
 flowchart LR
   Plan["계획 또는 작업 하나"] --> Approve{"사용자 승인"}

@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from . import __version__, i18n, plan as plans
+from . import __version__, demo, i18n, plan as plans
 from .agents import build
 from .engine import Engine
 from .security import SecurityError, redact, required_approvals
@@ -67,6 +67,8 @@ class App:
                 line += "\n    " + "\n    ".join(info["changed"][:20])
         elif kind in ("fallback", "review", "attempt_failed"):
             line = t("ev_" + kind, task=info["task"], agent=self.agents[info["agent"]].label, error=t("err_" + info.get("error", "")))
+            if info.get("detail"):
+                line += "\n    " + info["detail"].strip().replace("\n", "\n    ")
         elif kind == "failed":
             line = t("ev_failed", task=info["task"], error=t("err_" + info["error"])) + ("\n    " + info["detail"].replace("\n", "\n    ") if info["detail"] else "")
         elif kind == "read_changed":
@@ -250,6 +252,9 @@ class App:
         self.print_stats(self.store().stats(self.args.days))
         return 0
 
+    def demo(self):
+        return demo.run(self, 0 if self.args.fast else 1.5)
+
     def clean(self):
         print(self.t("cleaned", count=self.store().clean(self.args.days)))
         return 0
@@ -279,6 +284,8 @@ def parser():
             c.add_argument("--approve", help="write, run or write,run")
             c.add_argument("--dry-run", action="store_true", help="show agents and permissions, then stop")
 
+    c = sub.add_parser("demo", help="see the engine work in 10 seconds; no account, nothing is sent")
+    c.add_argument("--fast", action="store_true", help="without pauses")
     sub.add_parser("doctor", help="check the three CLIs")
     c = sub.add_parser("run", help="run a plan file")
     c.add_argument("file")
