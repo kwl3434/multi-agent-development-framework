@@ -66,7 +66,7 @@ cd multi-agent-development-framework
 
 Claude が指示書を書き、MADF を通して Codex か Antigravity に作業を渡し、プロジェクトのチェックを実行し、変更を自分でレビューして報告します。一つの会話で完結します。ごく小さな修正は Claude が自分で行います。以下のコマンドは、スクリプトや大きな計画を動かすときに使います。
 
-小さな試験を 2 回行ったところ、コードを Codex が書くため、Claude の使用量は Claude だけの場合より約 40% 少なくなりました。二つの AI を合わせたトークンは増えました。[測定結果](examples/meeting-planner/COMPARISON.md)
+小さな試験を 2 回行ったところ、コードを Codex が書くため、Claude の使用量は Claude だけの場合より約 57% 少なくなりました。二つの AI を合わせたトークンは増えました。[測定結果](examples/meeting-planner/COMPARISON.md)
 
 ## 使い方
 

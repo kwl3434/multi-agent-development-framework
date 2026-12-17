@@ -68,7 +68,7 @@ cd multi-agent-development-framework
 
 Claude가 지시서를 써서 MADF로 Codex나 Antigravity에게 일을 넘기고, 프로젝트 검사를 돌리고, 바뀐 내용을 직접 검토해 알려 줍니다. 대화 창 하나에서 끝납니다. 아주 작은 수정은 Claude가 직접 합니다. 아래 명령들은 스크립트나 큰 계획을 돌릴 때 씁니다.
 
-작은 시험 두 번에서는 Codex가 코드를 써서 Claude 사용량이 Claude 혼자 할 때보다 약 40% 적었습니다. 두 AI를 합친 토큰은 더 많았습니다. [측정 결과](examples/meeting-planner/COMPARISON.md)
+작은 시험 두 번에서는 Codex가 코드를 써서 Claude 사용량이 Claude 혼자 할 때보다 약 57% 적었습니다. 두 AI를 합친 토큰은 더 많았습니다. [측정 결과](examples/meeting-planner/COMPARISON.md)
 
 ## 사용
 

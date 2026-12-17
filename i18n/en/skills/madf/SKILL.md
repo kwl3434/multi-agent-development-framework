@@ -34,9 +34,12 @@ python "$HOME/.ai-setup/madf" ask --file BRIEF.md --agent codex --write --files 
 
 ## 4. Review it yourself
 
-1. Read `git status` and `git diff`. Open new files.
-2. Passing checks are not enough. Compare the result with the request point by point, then pick two or three edge cases the checks may miss and run them. If it is a page, open it. Give any program you start for testing a time limit, and stop it afterwards.
-3. Fix small problems yourself. For large ones, hand over a new brief with only the problems, once. If the second try fails, do it yourself or ask the user.
+Every action rereads the whole conversation, so keep the review but use few actions.
+
+1. Read `git status`, `git diff`, the new files and the check result in one command. Do not reopen files you have already seen.
+2. Passing checks are not enough. Compare the result with the request point by point, then pick two or three edge cases the checks may miss and run them in one script.
+3. Collect the problems and handle them together. Fix small ones yourself. For large ones, hand over a new brief with only the problems, once. If the second try fails, do it yourself or ask the user.
+4. When everything is fixed, run the checks again. If it is a page, open it now, once. Give any program you start for testing a time limit, and stop it afterwards. If a command is blocked, do not keep trying other ways; report that you could not check it.
 
 ## 5. Report
 
