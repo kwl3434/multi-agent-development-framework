@@ -1,0 +1,26 @@
+{
+  "en": {
+    "programs": "Programs", "found": "found", "optional": "not installed (optional)",
+    "connect": "Shared instructions and skills", "rules": "instructions", "skill": "skill",
+    "check": "Connection check", "login": "sign-in", "git": "install Git", "ok": "connected", "todo": "needed",
+    "end": "Run the command to the right of any [needed] arrow. You sign in yourself; MCP servers and connectors stay with each account.\nTry MADF:"
+  },
+  "ko": {
+    "programs": "프로그램 확인", "found": "있음", "optional": "선택 설치",
+    "connect": "공통 지침과 스킬 연결", "rules": "지침", "skill": "스킬",
+    "check": "연결 확인", "login": "로그인", "git": "git을 설치하세요", "ok": "연결됨", "todo": "필요함",
+    "end": "[필요함]이 있으면 화살표 오른쪽 명령을 입력하세요. 로그인은 직접 해야 합니다. MCP와 커넥터는 각 계정이나 앱에서 연결합니다.\nMADF 시작하기:"
+  },
+  "zh-CN": {
+    "programs": "检查程序", "found": "已安装", "optional": "未安装（可选）",
+    "connect": "安装通用说明和技能", "rules": "说明", "skill": "技能",
+    "check": "检查连接", "login": "登录", "git": "请安装 Git", "ok": "已连接", "todo": "待处理",
+    "end": "如有 [待处理]，请运行箭头右侧的命令。登录需由你本人完成；MCP 和连接器在各自账号中设置。\n开始使用 MADF："
+  },
+  "ja": {
+    "programs": "プログラムの確認", "found": "あり", "optional": "未インストール（任意）",
+    "connect": "共通の指示とスキルの設定", "rules": "指示", "skill": "スキル",
+    "check": "接続の確認", "login": "ログイン", "git": "Git をインストールしてください", "ok": "接続済み", "todo": "要対応",
+    "end": "[要対応] がある場合は、矢印の右のコマンドを実行してください。ログインはご自身で行います。MCP とコネクターは各アカウントで設定します。\nMADF を始める:"
+  }
+}

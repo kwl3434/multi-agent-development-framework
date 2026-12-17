@@ -1,13 +1,33 @@
-"""조사한 값의 근거 문구가 출처 페이지에 있는지 확인한다.
+"""조사한 값의 근거 문구가 출처 페이지에 있는지 확인한다. Check that each quote really appears on its source page.
 
-사용: python check_quotes.py 조사.json... [--ok facts.json] [--bad rejected.tsv]
-      [--official] [--ban 도메인]... [--range 항목=최소:최대]...
-입력: [{"id","field","value","url","quote","source"}] 또는 {"facts": [...]}
+사용 · usage: python check_quotes.py research.json... [--ok facts.json] [--bad rejected.tsv]
+      [--official] [--ban domain]... [--range field=min:max]...
+입력 · input: [{"id","field","value","url","quote","source"}] or {"facts": [...]}
 """
-import argparse, collections, concurrent.futures, glob, hashlib, html, ipaddress, json, pathlib, re, socket, sys, unicodedata, urllib.parse, urllib.request
+import argparse, collections, concurrent.futures, glob, hashlib, html, ipaddress, json, os, pathlib, re, socket, sys, unicodedata, urllib.parse, urllib.request
 
 CACHE = pathlib.Path('.cache/quotes')
 LIMIT = 5_000_000
+
+
+def korean():
+    """Korean output for Korean installs (and installs older than MADF), English for everyone else."""
+    saved = pathlib.Path(os.getenv('AI_SETUP_HOME') or pathlib.Path.home()) / '.ai-setup' / 'lang'
+    return (os.getenv('MADF_LANG') or (saved.read_text(encoding='utf-8') if saved.is_file() else 'ko')).strip().lower().startswith('ko')
+
+
+KO = korean()
+EN = {
+    '값이나 주소 없음': 'value or address missing',
+    '쓰지 않는 사이트': 'banned site',
+    '공식 아님': 'not official',
+    '문구가 짧음': 'quote too short',
+    '페이지 못 엶': 'page not opened',
+    '문구 없음': 'quote not found',
+    '문구에 숫자 없음': 'number not in quote',
+    '범위 밖': 'out of range',
+    '값이 서로 다름': 'conflicting values',
+}
 
 
 def squash(s):
@@ -97,9 +117,9 @@ def main():
     p.add_argument('files', nargs='+')
     p.add_argument('--ok', default='facts.json')
     p.add_argument('--bad', default='rejected.tsv')
-    p.add_argument('--official', action='store_true', help='공식 출처만 통과')
-    p.add_argument('--ban', action='append', default=[], help='쓰지 않을 도메인')
-    p.add_argument('--range', action='append', default=[], help='항목=최소:최대')
+    p.add_argument('--official', action='store_true', help='accept official sources only')
+    p.add_argument('--ban', action='append', default=[], help='domain to reject')
+    p.add_argument('--range', action='append', default=[], help='field=min:max')
     a = p.parse_args()
     ranges = {k: tuple(map(float, v.split(':'))) for k, v in (r.split('=', 1) for r in a.range)}
     rows = []
@@ -113,11 +133,12 @@ def main():
         if not w:
             seen[x.get('id'), x.get('field')].add(squash(str(x['value'])))
     why = [w or ('값이 서로 다름' if len(seen[x.get('id'), x.get('field')]) > 1 else '') for x, w in zip(rows, why)]
+    why = [w if KO else EN.get(w, w) for w in why]
     good = [x for x, w in zip(rows, why) if not w]
     pathlib.Path(a.ok).write_text(json.dumps(good, ensure_ascii=False, indent=1) + '\n', encoding='utf8')
     clean = lambda s: re.sub(r'\s+', ' ', str(s))
     pathlib.Path(a.bad).write_text(''.join('\t'.join(clean(v) for v in (w, *(x.get(k, '') for k in ('id', 'field', 'value', 'url', 'quote')))) + '\n' for x, w in zip(rows, why) if w), encoding='utf8')
-    print(f'전체 {len(rows)} 통과 {len(good)}')
+    print(f'전체 {len(rows)} 통과 {len(good)}' if KO else f'total {len(rows)} passed {len(good)}')
     for w, n in collections.Counter(w for w in why if w).most_common():
         print(f'  {w} {n}')
 

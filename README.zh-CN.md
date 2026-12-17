@@ -1,0 +1,138 @@
+# Multi-Agent Development Framework (MADF)
+
+[English](README.md) · [한국어](README.ko.md) · **简体中文** · [日本語](README.ja.md)
+
+MADF 让 Claude Code、Codex 和 Antigravity 在你自己的电脑上像一个团队一样工作。它为每个任务选择合适的代理，并行运行互不依赖的任务，把结果传给后续任务；失败时重试或更换代理，由另一个代理审查成果，并记录 token、费用和时间。
+
+它直接使用你已安装并登录的 CLI。没有服务器，除 Python 外无需安装其他东西。
+
+```mermaid
+flowchart LR
+  Plan["计划或单个任务"] --> Approve{"你的批准"}
+  Approve --> Engine["MADF 引擎"]
+  Engine --> Claude["Claude Code"]
+  Engine --> Codex
+  Engine --> Agy["Antigravity"]
+  Claude --> Check["检查 + 其他代理审查"]
+  Codex --> Check
+  Agy --> Check
+  Check -->|未通过或失败| Engine
+  Check -->|通过| Result["结果 + 统计"]
+```
+
+> 原名 **AI Team Setup**。旧链接、`~/.ai-setup`、`AI_SETUP_*` 环境变量和 `manage.py` 命令仍可使用。
+
+## 安装
+
+需要 Git、Python 3.9 或更高版本，以及至少一个已登录的 CLI。
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+```
+
+| 系统 | 命令 |
+|---|---|
+| Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
+| macOS、Linux | `bash ./install.sh` |
+
+安装程序会先校验文件，然后为三个工具添加通用说明和 10 个技能，并把 MADF 复制到 `~/.ai-setup/madf`。你在说明文件中写的内容会保留，并生成 `.ai-setup.bak` 备份。同名技能会被覆盖，如有修改请先备份。
+
+只想使用引擎？在下载的目录中运行 `pip install .`，然后使用 `madf` 命令。不使用 pip 时，请把下文的 `madf` 换成 `python ~/.ai-setup/madf`。
+
+## 使用
+
+```sh
+madf doctor                                    # 查看可用的代理
+madf ask "审查 src/login.py 中的错误"             # 单个任务，自动选择代理
+madf ask "优化登录界面" --type design --write --files "src/*" --review
+madf plan "添加深色模式" -o plan.json            # 由代理起草计划，不执行
+madf run plan.json --dry-run                   # 预览代理、权限和命令
+madf run plan.json --approve write,run --max-tokens 500000
+madf resume 运行编号                             # 只运行未完成的任务
+madf status 运行编号 --output
+madf stats --days 30
+```
+
+语言跟随系统设置，可用 `--lang` 或 `MADF_LANG` 更改：`en`、`ko`、`zh-CN`、`ja`。
+
+## 计划文件
+
+示例：[examples/review-and-fix.json](examples/review-and-fix.json)
+
+| 任务字段 | 含义 | 默认值 |
+|---|---|---|
+| `id`、`prompt` | 名称和指令 | 必填 |
+| `type` | `research` `implement` `design` `plan` `review` `test` `docs` `general`，`auto` 表示根据指令判断 | `auto` |
+| `agent`、`fallback` | 首选代理，以及失败后是否允许其他代理接手 | 按类型，`true` |
+| `access`、`files` | `read` 或 `write`，以及允许修改的文件（`*` 包含子目录） | `read`，所有文件 |
+| `depends_on` | 必须先完成的任务，其结果会加入指令 | 无 |
+| `verify` | 检查命令，例如 `[["npm", "test"]]` | 无 |
+| `expect` | 结果必须具备的 `contains`（文字）、`json`、`files` | 无 |
+| `review` | 必须由另一个代理批准 | `false` |
+| `retries`、`timeout` | 每个代理的额外尝试次数、每次调用的秒数上限 | `1`，`900` |
+
+顶层的 `goal` 和 `context` 由所有任务共享。只读任务同时运行；修改任务单独运行，因此每处改动都能对应到具体任务。
+
+## 设置
+
+`~/.madf/config.json` 为可选文件。MADF 不读取项目目录中的设置，因此克隆他人的仓库不会改变你的设置。示例：[examples/config.json](examples/config.json)
+
+| 键 | 用途 |
+|---|---|
+| `routes` | 各任务类型的代理顺序 |
+| `agents.名称` | `enabled`、`model`、`command`、`price`（`input`、`cached`、`output`，每百万 token 的美元价格） |
+| `policy` | `max_access`、`allow_verify`（允许的命令前缀） |
+| `jobs`、`backoff` | 并行代理数、达到使用上限后的等待秒数 |
+
+## 安全
+
+- 修改文件和运行检查命令每次都需要你的批准，计划文件不能自行批准。
+- 拒绝 `--dangerously-...` 等绕过权限的选项。Claude 没有命令行工具，Codex 保持在沙箱内，Antigravity 以计划模式或允许编辑模式运行。
+- 如果 `files` 以外的文件或 Git 钩子被改动，任务会停止。
+- 看起来像机密的环境变量不会传给代理，该代理自家服务商的除外。包含疑似密钥的指令不会发送，保存的文本会被遮盖。但模式匹配无法发现所有机密。
+- MADF 不会提交、推送或部署。指令和代理读取的文件会发送给对应的服务商。
+
+详见 [SECURITY.md](SECURITY.md)（英文、韩文）。
+
+## 已实现与未实现
+
+| 可用，并有测试覆盖 | 尚未实现 |
+|---|---|
+| 三个 CLI 的统一接口 | 在独立工作树中并行修改 |
+| 按任务类型分配（四种语言） | 根据历史结果学习的分配 |
+| 并行与顺序运行，共享上下文和状态 | 实时查看代理输出、网页界面 |
+| 重试、更换代理、超时、取消、继续 | 防止同一目录同时运行两个 MADF 的锁 |
+| 检查、交叉审查、改动跟踪 | 由代理自行运行命令 |
+| token、费用、时间统计与上限 | 自动提交、合并或部署（有意不做） |
+| 技能安装与管理 | PyPI 软件包 |
+
+需要了解的限制：只有 Claude 会报告费用，其他代理在未设置单价时显示“未知”。上限在每次调用前检查，正在进行的调用可能超出上限。只读模式依赖各 CLI 自身的控制。自动测试使用模拟 CLI，真实 CLI 仅在 Windows 上验证过。
+
+## 技能
+
+```sh
+madf skills list
+madf skills disable simulation-test    # 全局停用
+madf skills add simulation-test        # 仅在当前 Git 项目中启用
+madf skills remove simulation-test     # 撤销
+madf skills enable simulation-test
+madf skills audit
+```
+
+包含：agy-design、ai-team、data-license、design-review、feedback-apply、project-handoff、safe-deploy、simulation-test、verified-research、web-walkthrough。
+
+卸载时，请删除 `~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` 中从 `ai-setup:start` 到 `ai-setup:end` 的内容，再从 `~/.claude/skills` 和 `~/.agents/skills` 删除上述技能文件夹，以及 `~/.ai-setup` 和 `~/.madf`。
+
+## 开发
+
+```sh
+python -m unittest discover -s . -t .
+python verify.py --write    # 修改并审查要安装的文件之后
+```
+
+要添加代理，请继承 [madf/agents.py](madf/agents.py) 中的 `Agent`，并实现 `command()` 和 `parse()`。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 kwl3434

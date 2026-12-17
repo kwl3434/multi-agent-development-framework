@@ -20,7 +20,7 @@ class ManagerTest(unittest.TestCase):
             def run(*args, ok=True):
                 r = subprocess.run([sys.executable, str(Path(__file__).with_name("manage.py")), *args],
                                    cwd=project, capture_output=True, encoding="utf8",
-                                   env=dict(os.environ, AI_SETUP_HOME=str(home), PYTHONUTF8="1"))
+                                   env=dict(os.environ, AI_SETUP_HOME=str(home), PYTHONUTF8="1", MADF_LANG="ko"))
                 self.assertEqual(r.returncode == 0, ok, r.stderr)
                 return r.stdout
             run("disable", "../bad", ok=False)

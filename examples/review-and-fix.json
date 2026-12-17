@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "goal": "Find and fix the most important bug in this project",
+  "context": "Keep the public behaviour the same. Prefer the smallest change.",
+  "tasks": [
+    { "id": "logic", "type": "review", "prompt": "Find logic bugs. List the file, line and a failing example for each." },
+    { "id": "security", "type": "review", "agent": "codex", "prompt": "Find security problems. List the file, line and impact for each." },
+    {
+      "id": "fix", "type": "implement", "depends_on": ["logic", "security"], "access": "write", "files": ["src/*", "tests/*"],
+      "prompt": "Fix the single most important confirmed problem and add a test for it.",
+      "verify": [["python", "-m", "unittest"]], "review": true
+    }
+  ]
+}
