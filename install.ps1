@@ -60,7 +60,7 @@ foreach ($rel in '.claude\CLAUDE.md', '.codex\AGENTS.md', '.gemini\AGENTS.md') {
 }
 # Claude는 .claude\skills, Codex와 agy는 .agents\skills를 읽는다
 Save-SetupFile (Join-Path $root ".ai-setup/manage.py") (Get-SetupFile "manage.py")
-foreach ($file in 'agy-design/SKILL.md', 'ai-team/SKILL.md', 'data-license/SKILL.md', 'design-review/SKILL.md', 'feedback-apply/SKILL.md', 'project-handoff/SKILL.md', 'project-handoff/scripts/snapshot.py', 'safe-deploy/SKILL.md', 'safe-deploy/scripts/compare_live.py', 'simulation-test/SKILL.md', 'verified-research/SKILL.md', 'verified-research/scripts/check_quotes.py') {
+foreach ($file in 'agy-design/SKILL.md', 'ai-team/SKILL.md', 'data-license/SKILL.md', 'design-review/SKILL.md', 'feedback-apply/SKILL.md', 'project-handoff/SKILL.md', 'project-handoff/scripts/snapshot.py', 'safe-deploy/SKILL.md', 'safe-deploy/scripts/compare_live.py', 'simulation-test/SKILL.md', 'verified-research/SKILL.md', 'verified-research/scripts/check_quotes.py', 'web-walkthrough/SKILL.md', 'web-walkthrough/scripts/walk.mjs') {
     $text = Get-SetupFile "skills/$file"
     foreach ($dir in '.claude/skills', '.agents/skills') {
         $tool = $dir.Split("/")[0]

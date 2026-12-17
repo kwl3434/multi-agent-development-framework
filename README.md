@@ -55,9 +55,10 @@ curl -fsSL https://raw.githubusercontent.com/kwl3434/ai-setup/main/install.sh | 
 | data-license | 자료 이용 조건 조사 |
 | simulation-test | 충돌과 대기 시간 검증 |
 | feedback-apply | 리뷰 분류와 수정 확인 |
+| web-walkthrough | 브라우저로 끝까지 써 보며 넘침·오류 찾기 |
 
 기존 설치자는 설치 명령을 다시 실행하고, `~/.claude/skills`와 `~/.agents/skills`에 남은 `codex-research` 폴더를 지우세요. 같은 이름의 파일은 덮어쓰므로 직접 수정한 파일은 먼저 백업하세요.
-보조 스크립트는 Python 3.10 이상을 권장합니다. 설치만으로 다른 AI 호출이나 배포가 실행되지는 않습니다.
+보조 스크립트는 Python 3.10 이상을 권장합니다. web-walkthrough는 Node와 프로젝트에 설치된 Playwright를 씁니다. 설치만으로 다른 AI 호출이나 배포가 실행되지는 않습니다.
 인수인계는 프로젝트에서 project-handoff를 요청하세요. 상태 파일은 로컬용이므로 .ai/를 Git 제외 목록에 추가하세요.
 
 [프로젝트별 활성화, 중복 검사, 사용 통계와 복구](MANAGER.md)
