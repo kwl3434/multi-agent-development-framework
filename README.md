@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" width="96" height="96" alt="MADF">
+
 # Multi-Agent Development Framework (MADF)
 
 **English** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
