@@ -1,46 +1,76 @@
 ---
 name: madf
-description: Use when the user gives work through /madf or mentions MADF. The AI in this conversation conducts. It hands the task to Codex, Antigravity or Claude, reviews the result itself and reports back. Skip this if another AI assigned you the work.
+description: Use when the user gives work through /madf or mentions MADF. The AI in this conversation leads. It runs a MADF plan in which one AI lists the cases that are easy to get wrong, a different AI writes tests first, Codex builds, and another AI cross-reviews. Then it checks the result itself and reports back. Skip this if another AI assigned you the work.
 ---
 
-# Giving other AIs work from the conversation
+# Giving work to several AIs through MADF
 
-You are the conductor. The user talks only to you, and you run the MADF commands. One AI builds and you review. Every extra call costs tokens.
+You lead. The user talks only to you, and you run the MADF commands.
 
-## 1. Decide whether to hand it over
+The same meeting planner was built 17 times in different ways. Only the plan in section 2 caught all three hard traps. It used about twice the tokens and two and a half times the time of one AI, and a second run of the same plan missed the traps. So choose the way by the size of the job.
 
-- If only a few places need changing, do it yourself and say so.
-- Give implementation and repeated research to `codex`, and interface design to `antigravity`. Choose an AI other than yourself. If the user named one, use it.
-- Check which ones are ready with `python "$HOME/.ai-setup/madf" doctor`. On macOS and Linux use `python3`. If a sign-in is needed, ask the user to do it.
-- What you hand over is sent to that AI's provider. Leave out secrets and personal information.
+## 1. Choose the way
 
-## 2. Write the brief
+- **A few small edits:** do them yourself and say so.
+- **An ordinary job:** give it to one AI. Building goes to `codex` and screen design to `antigravity`. If the user named an AI, use it.
+- **A job that must not be wrong:** use the plan in section 2. This covers work with many edge cases, such as dates and times, money, permissions and data conversion, and work the user asked to be done carefully.
+- **Before you start:** say in one line which way you chose and roughly what it costs.
+- **Available AIs:** check with `python "$HOME/.ai-setup/madf" doctor`. On macOS and Linux use `python3`. If a sign-in is needed, ask the user.
+- **What is sent:** everything you hand over goes to that AI's provider. Leave out secrets and personal data.
+- **Antigravity's limit:** it cannot run commands. Do not make it lead or give the final review.
 
-Put a short brief straight in the command (`ask "..."`). Write a long one to a file and pass it with `--file`. Include the user's words, the files to read, what to build, what must not change and the conditions to check. If something is already in a project file, name the file instead of copying it.
-
-## 3. Hand it over
-
-Run this in the top folder of the Git repository, after looking at `git status`. It takes minutes, so run it in the background. Do not edit the same files meanwhile.
+For one AI:
 
 ```
-python "$HOME/.ai-setup/madf" ask --file BRIEF.md --agent codex --write --files "src/*" "test/*" --verify "npm test" --approve write,run
+python "$HOME/.ai-setup/madf" ask --file brief.md --agent codex --write --files "src/*" "test/*" --verify "npm test" --approve write,run
 ```
 
-- For research only, leave out `--write`, `--files`, `--verify` and `--approve`.
-- Keep `--files` down to the files that may change. Put the project's own check command in `--verify`.
-- Add `--approve` only when the user asked for that change. If other files or commands are needed, ask first.
-- Add `--review` for a second AI's review only when mistakes are expensive: payments, sign-in, personal data.
-- For several separate tasks with an order, write a plan file and use `run`.
+The brief holds what the user said, the files to read, what to make, what must not change and how to check it. For content already in project files, give only the file names.
 
-## 4. Review it yourself
+## 2. The plan
 
-Every action rereads the whole conversation, so keep the review but use few actions.
+The order is the point:
 
-1. Read `git status`, `git diff`, the new files and the check result in one command. Do not reopen files you have already seen.
-2. Passing checks are not enough. Compare the result with the request point by point, then pick two or three edge cases the checks may miss and run them in one script.
-3. Collect the problems and handle them together. Fix small ones yourself. For large ones, hand over a new brief with only the problems, once. If the second try fails, do it yourself or ask the user.
-4. When everything is fixed, run the checks again. If it is a page, open it now, once. Give any program you start for testing a time limit, and stop it afterwards. If a command is blocked, do not keep trying other ways; report that you could not check it.
+1. **Find the traps:** one AI lists the cases that are easy to get wrong.
+2. **Tests first:** an AI other than the builder writes tests from them.
+3. **Build:** Codex builds.
+4. **Cross-review:** another AI checks those cases with real values and rejects the work if one is wrong.
 
-## 5. Report
+Write the plan to a file such as `tools/plan.json`. Without a screen, drop `look` and `page`.
 
-Say briefly what works now, who did it, which problems you found and fixed, and what you could not check. Get separate approval before committing, deploying or publishing.
+```json
+{"version":1,"goal":"The request in one line","context":"SPEC.md is the source of truth. Read it first. Reviewers check every case from the risks task with real values and, if one is wrong, reject with its input and expected result.",
+"tasks":[
+{"id":"risks","type":"review","agent":"claude","prompt":"List up to 12 cases that implementations usually get wrong, each with an input and the expected result."},
+{"id":"look","type":"design","agent":"antigravity","prompt":"Propose the desktop and phone design in at most 25 lines. It should not look like a template."},
+{"id":"tests","type":"test","agent":"claude","depends_on":["risks"],"access":"write","files":["test/*"],"prompt":"Write tests covering every case from risks. Work out expected values from the rules. Do not create implementation files.","expect":{"files":["test/main.test.js"]}},
+{"id":"build","type":"implement","agent":"codex","depends_on":["tests"],"access":"write","files":["src/*"],"prompt":"Build what was asked. If a test contradicts the spec, report it instead of bending the code.","verify":[["npm","test"]],"review":true,"retries":2},
+{"id":"page","type":"design","agent":"antigravity","depends_on":["look","build"],"access":"write","files":["index.html","style.css","src/app.js"],"prompt":"Build the screen from the proposed design. Do not change the logic code.","verify":[["npm","test"]],"review":true,"retries":2}
+]}
+```
+
+- **File names and check commands:** change them to fit the project. The AI that writes the tests and the AI that builds must differ.
+- **Run it:** first check the agents and permissions with `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run`. Then run `run tools/plan.json --approve write,run --max-tokens 3000000` in the background. Start from the top folder of the Git repository after looking at `git status`, and do not edit the same files meanwhile.
+- **Approval:** add `--approve` only for changes the user asked for.
+- **If it stops:** after a limit or an error, `resume RUN_ID` continues only the unfinished tasks.
+
+## 3. Check it yourself
+
+Each action rereads the whole conversation. Keep the checks, but use few actions.
+
+1. Read `git status`, `git diff`, new files and check results in one command.
+2. Do not trust passing checks alone. Run the risks cases against the real result with one script. For a screen, enter those cases yourself.
+3. Fix small problems yourself. For a big one, hand it over once more with a brief that lists only the problems. If two tries fail, do it yourself or ask the user.
+4. Run the checks again after fixing. Stop any program you started for testing. If a command is blocked, do not keep trying other ways. Say what you could not check.
+
+## 4. Report
+
+Say briefly:
+
+- what was done
+- who did what
+- problems that were rejected or that you fixed
+- what you could not check
+- the tokens used
+
+Commits, deployment and publishing need separate approval.

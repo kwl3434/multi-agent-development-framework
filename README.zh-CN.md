@@ -64,9 +64,24 @@ cd multi-agent-development-framework
 /madf 给报表页面添加 CSV 导出
 ```
 
-Claude 写好任务说明，通过 MADF 交给 Codex 或 Antigravity，运行项目检查，亲自审查改动并汇报。整个过程都在一个对话里。很小的修改由 Claude 自己完成。下面的命令适合脚本和较大的计划。
+Claude 负责统筹，按工作大小选择方式：
 
-在两次小型试验中，由于代码由 Codex 编写，Claude 的用量比只用 Claude 时少约 57%。两个 AI 合计的 token 更多。[测量结果](examples/meeting-planner/COMPARISON.md)
+| 工作 | 方式 |
+|---|---|
+| 改几处 | Claude 自己改 |
+| 普通工作 | 一个 AI 来做（代码用 Codex，设计用 Antigravity），Claude 审查 |
+| 不能出错的工作 | 计划方式：一个 AI 找出容易出错的情况，另一个 AI 先写测试，Codex 实现，再由另一个 AI 用这些情况交叉审查 |
+
+计划方式与上面视频中的运行顺序相同。同一个会议时间规划器用 10 种方式做了 17 次，只有这种方式的第 1 次抓住了全部 3 个难点。但它的 token 约为只用 Claude 的 2 倍，时间约 2.5 倍，第 2 次也漏掉了难点。一个、两个、三个 AI 以及共享记忆（knowledge-mcp）的对比见[实测对比](examples/meeting-planner/COMPARISON.md)（英文）。
+
+测量得出的结论：
+
+- 小任务用一个 AI 最便宜也最快。三个 AI 分工时 token 多用 4 到 10 倍，基本质量相同。
+- 多个 AI 的审查更常抓住棘手的难点，但不是每次都能抓住。
+- 统筹者应该是能运行命令、亲自检查结果的 AI。Antigravity 不能运行命令。
+- 让 Codex 写代码时，Claude 用量约少 57%，但总 token 增加。
+
+下面的命令适合脚本和较大的计划。
 
 ## 使用
 

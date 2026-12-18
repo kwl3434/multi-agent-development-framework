@@ -64,9 +64,24 @@ After installing, talk to Claude Code as usual and start with `/madf`:
 /madf Add a CSV export to the report page
 ```
 
-Claude writes the brief, hands the work to Codex or Antigravity through MADF, runs your checks, reviews the changes itself and reports back. You stay in one conversation. It does very small changes itself. The commands below are for scripts and for larger plans.
+Claude leads and picks a way that fits the size of the job:
 
-In two small trials Claude usage was about 57% lower than with Claude alone, because Codex wrote the code. Total tokens across both were higher. [Numbers](examples/meeting-planner/COMPARISON.md)
+| Job | Way |
+|---|---|
+| A few edits | Claude does them itself |
+| An ordinary job | One AI builds, Codex for code or Antigravity for design, and Claude reviews |
+| A job that must not be wrong | The plan: one AI lists the cases that are easy to get wrong, a different AI writes tests first, Codex builds, and another AI cross-reviews those cases |
+
+The plan follows the same order as the run in the video. The same meeting planner was built 17 times in 10 ways, and only the first run of this plan caught all three hard traps. It used about twice the tokens and two and a half times the time of Claude alone, and its second run missed the traps. Results for one, two and three AIs and for shared memory (knowledge-mcp) are in the [measured comparison](examples/meeting-planner/COMPARISON.md).
+
+What the measurements showed:
+
+- For a small job one AI is the cheapest and fastest. Three AIs splitting the work used 4 to 10 times the tokens for the same basic quality.
+- Reviews by several AIs caught tricky traps more often, but not every time.
+- The lead should be an AI that can run commands and check the result. Antigravity cannot run commands.
+- With Codex writing the code, Claude usage was about 57% lower. Total tokens went up.
+
+The commands below are for scripts and for larger plans.
 
 ## Use
 

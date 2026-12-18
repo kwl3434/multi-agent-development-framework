@@ -49,3 +49,26 @@ Same spec, same day. One `/madf` line was typed in Claude Code. Claude wrote the
 - Claude was allowed to run only a short list of commands, so in runs 1, 3 and 4 it could not open the page and said so. The page checks above were done afterwards.
 - In run 2 a test browser that Claude had started hung until its time limit. The 9 minutes is an estimate from the log.
 - Two runs each show a tendency, not a rule.
+
+## Other ways of splitting the work
+
+Same spec, 17 and 18 December 2026. Tokens are for building the page once; where there were two runs, the average. "New tokens" leaves out cache reads. Only Claude reports a cost.
+
+| | Antigravity alone | Antigravity leads three | Claude leads three | Three, shared memory | Three, no memory |
+|---|---|---|---|---|---|
+| Runs | 2 | 2 | 1 | 1 | 1 |
+| Time | 9:00 | 21:56 | 25:38 | 31:44 | 27:42 |
+| All tokens | 693,140 | 1,930,012 | about 3,960,000 | 4,893,971 | 4,831,699 |
+| New tokens | about 240,000 | 610,609 | about 590,000 | 737,666 | 654,183 |
+| Time calculations right (3,000 cases) | 100% | 100% | 100% | 100% | 100% |
+| Page, 9 general checks | 8.75 | 8.75 | 9 | 9 | 9 |
+| Only common time 21:45 can be chosen | 0 of 2 | 0 of 2 | no | no | no |
+| Common hours never include night | 0 of 2 | 1 of 2 | yes | yes | no |
+| A repeated hour can be told apart | 2 of 2 | 2 of 2 | yes | no | yes |
+
+- **Antigravity alone:** Antigravity built the whole page.
+- **Antigravity leads three:** Antigravity wrote the plan and the reviews, and MADF ran them with Claude, Codex and Antigravity. Antigravity cannot run commands, so it judged the result from the code only. Claude's screen code was rejected twice in both runs and Codex finished it.
+- **Claude leads three:** Claude led in one conversation, Antigravity designed and chose fonts, and Codex wrote and checked the code. The test setup blocked the font download, so the fonts were added before scoring.
+- **Three, with and without shared memory:** Claude led, Codex built and Antigravity designed. In the shared-memory runs all three could read and write a local [knowledge-mcp](https://github.com/tjdskaqks/knowledge-mcp) server. A second conversation then added a 12/24-hour switch. With memory that step took 1,689,158 tokens and 8:13; without it, 1,366,038 tokens and 10:08. Both switches worked: they start at 24 hours, change every time on the page and in copied text, and survive a reload. Claude's reported cost for both steps was $2.99 with memory and $3.23 without. The second pair of runs stopped at a Claude usage limit.
+
+**What the 17 runs show.** For a small job with a clear spec, one AI was cheapest and fastest. Splitting the work between three AIs cost 4 to 10 times the tokens for the same basic quality. Reviews by several AIs caught the night-time trap in 4 of 7 runs, against 0 of 6 for one AI alone, but only the first run of the original MADF plan caught all three traps. Shared memory did not help on a task this size. This is why `/madf` now picks the way by the size of the job and keeps the original plan for work that must not be wrong.
