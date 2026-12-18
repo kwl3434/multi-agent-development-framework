@@ -3,6 +3,7 @@
 사용 · usage: python check_quotes.py research.json... [--ok facts.json] [--bad rejected.tsv]
       [--official] [--ban domain]... [--range field=min:max]...
 입력 · input: [{"id","field","value","url","quote","source"}] or {"facts": [...]}
+      agy --output-format json 결과도 그대로 읽는다 · also reads agy --output-format json output as is
 """
 import argparse, collections, concurrent.futures, glob, hashlib, html, ipaddress, json, os, pathlib, re, socket, sys, unicodedata, urllib.parse, urllib.request
 
@@ -125,7 +126,9 @@ def main():
     rows = []
     for f in sorted({g for name in a.files for g in (glob.glob(name) or [name])}):
         d = json.loads(pathlib.Path(f).read_text(encoding='utf-8-sig'))
-        rows += d['facts'] if isinstance(d, dict) else d
+        if isinstance(d, dict):
+            d = (d.get('structured_output') or d)['facts']
+        rows += d
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         why = list(pool.map(lambda x: check(x, a, ranges), rows))
     seen = collections.defaultdict(set)
