@@ -52,7 +52,7 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS, Linux | `bash ./install.sh` |
 
-The installer verifies file checksums, adds shared instructions and eleven skills for the three tools, and copies MADF to `~/.ai-setup/madf`. Text you wrote in the instruction files stays, and a `.ai-setup.bak` copy is made. Skills with the same names are overwritten, so back up any you edited.
+The installer verifies file checksums, adds shared instructions and ten skills for the three tools, and copies MADF to `~/.ai-setup/madf`. Text you wrote in the instruction files stays, and a `.ai-setup.bak` copy is made. Skills with the same names are overwritten, so back up any you edited.
 
 Want only the engine? Run `pip install .` in the checkout and use the `madf` command. Without pip, replace `madf` below with `python ~/.ai-setup/madf`.
 
@@ -163,7 +163,7 @@ madf skills enable simulation-test
 madf skills audit
 ```
 
-Included: agy-design, ai-team, data-license, design-review, feedback-apply, madf, project-handoff, safe-deploy, simulation-test, verified-research, web-walkthrough.
+Included: agy-design, data-license, design-review, feedback-apply, madf, project-handoff, safe-deploy, simulation-test, verified-research, web-walkthrough.
 
 To uninstall, remove the text between the `ai-setup:start` and `ai-setup:end` markers in `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/AGENTS.md`, then delete these skill folders from `~/.claude/skills` and `~/.agents/skills`, plus `~/.ai-setup` and `~/.madf`.
 
