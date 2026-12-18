@@ -34,7 +34,7 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(plan.load(json.loads(p.to_json())), p)
 
     def test_examples(self):
-        for path in (ROOT / "examples").glob("*.json"):
+        for path in [*(ROOT / "examples").glob("*.json"), ROOT / "examples/meeting-planner/plan.json"]:
             data = json.loads(path.read_text(encoding="utf-8"))
             if "tasks" in data:
                 plan.load(data)
@@ -106,7 +106,8 @@ class AdapterTest(unittest.TestCase):
         self.assertIn("plan", agents.Antigravity().command("read", ROOT, "", None)[0])
 
     def test_errors(self):
-        for text, kind in (("HTTP 429 Too many", "rate_limit"), ("Not logged in. Please run /login", "auth"), ("boom", "crash"),
+        for text, kind in (("HTTP 429 Too many", "rate_limit"), ("Rate limit reached, try again in 20s", "rate_limit"),
+                           ("code 429: Individual quota reached. Resets in 145h29m33s.", "quota"), ("Not logged in. Please run /login", "auth"), ("boom", "crash"),
                            ('a tool required the "read_file" permission that headless mode cannot prompt for, so it was auto-denied', "permission")):
             self.assertEqual(agents.classify(text), kind)
 

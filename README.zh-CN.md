@@ -8,6 +8,10 @@ MADF 让 Claude Code、Codex 和 Antigravity 在你自己的电脑上像一个�
 
 它直接使用你已安装并登录的 CLI。没有服务器，除 Python 外无需安装其他东西。
 
+<img src="assets/run.zh-CN.gif" width="800" alt="MADF">
+
+这是一次真实运行，原时长 17 分钟，已快进。Claude Code 和 Codex 做出了一个跨时区会议时间工具。每个版本都通过了 90 项测试，但 Codex 发现有的时间不对、有的时间无法选择，两次退回。途中 Antigravity 的订阅额度用完，MADF 把它的工作转给了 Claude Code。视频中的审查意见经过缩短和翻译。[完整过程、计划和成果](examples/meeting-planner)（英文）MADF 并不节省 token：在这个任务中，它用的 token 约为单个 AI 的两倍，耗时也更长，而且第二次运行漏掉了这个问题。[实测对比](examples/meeting-planner/COMPARISON.md)（英文）
+
 ```mermaid
 flowchart LR
   Plan["计划或单个任务"] --> Approve{"你的批准"}
@@ -21,6 +25,16 @@ flowchart LR
   Check -->|未通过或失败| Engine
   Check -->|通过| Result["结果 + 统计"]
 ```
+
+## 一分钟试用引擎
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+python -m madf demo     # macOS, Linux: python3
+```
+
+无需账号和 API 密钥，只要有 Git 和 Python。演示使用很小的示例和预先写好的回答，只在临时文件夹中工作，不会发送任何内容。
 
 > 原名 **AI Team Setup**。旧链接、`~/.ai-setup`、`AI_SETUP_*` 环境变量和 `manage.py` 命令仍可使用。
 
@@ -38,9 +52,36 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS、Linux | `bash ./install.sh` |
 
-安装程序会先校验文件，然后为三个工具添加通用说明和 10 个技能，并把 MADF 复制到 `~/.ai-setup/madf`。你在说明文件中写的内容会保留，并生成 `.ai-setup.bak` 备份。同名技能会被覆盖，如有修改请先备份。
+安装程序会先校验文件，然后为三个工具添加通用说明和 11 个技能，并把 MADF 复制到 `~/.ai-setup/madf`。你在说明文件中写的内容会保留，并生成 `.ai-setup.bak` 备份。同名技能会被覆盖，如有修改请先备份。
 
 只想使用引擎？在下载的目录中运行 `pip install .`，然后使用 `madf` 命令。不使用 pip 时，请把下文的 `madf` 换成 `python ~/.ai-setup/madf`。
+
+## 在 Claude Code 中用对话安排工作
+
+安装后，像平时一样和 Claude Code 对话，用 `/madf` 开头即可：
+
+```
+/madf 给报表页面添加 CSV 导出
+```
+
+Claude 负责统筹，按工作大小选择方式：
+
+| 工作 | 方式 |
+|---|---|
+| 改几处 | Claude 自己改 |
+| 普通工作 | 一个 AI 来做（代码用 Codex，设计用 Antigravity），Claude 审查 |
+| 不能出错的工作 | 计划方式：一个 AI 找出容易出错的情况，另一个 AI 先写测试，Codex 实现，再由另一个 AI 用这些情况交叉审查 |
+
+计划方式与上面视频中的运行顺序相同。同一个会议时间规划器用 10 种方式做了 17 次，只有这种方式的第 1 次抓住了全部 3 个难点。但它的 token 约为只用 Claude 的 2 倍，时间约 2.5 倍，第 2 次也漏掉了难点。一个、两个、三个 AI 以及共享记忆（knowledge-mcp）的对比见[实测对比](examples/meeting-planner/COMPARISON.md)（英文）。
+
+测量得出的结论：
+
+- 小任务用一个 AI 最便宜也最快。三个 AI 分工时 token 多用 4 到 10 倍，基本质量相同。
+- 多个 AI 的审查更常抓住棘手的难点，但不是每次都能抓住。
+- 统筹者应该是能运行命令、亲自检查结果的 AI。Antigravity 不能运行命令。
+- 让 Codex 写代码时，Claude 用量约少 57%，但总 token 增加。
+
+下面的命令适合脚本和较大的计划。
 
 ## 使用
 
@@ -122,7 +163,7 @@ madf skills enable simulation-test
 madf skills audit
 ```
 
-包含：agy-design、ai-team、data-license、design-review、feedback-apply、project-handoff、safe-deploy、simulation-test、verified-research、web-walkthrough。
+包含：agy-design、ai-team、data-license、design-review、feedback-apply、madf、project-handoff、safe-deploy、simulation-test、verified-research、web-walkthrough。
 
 卸载时，请删除 `~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` 中从 `ai-setup:start` 到 `ai-setup:end` 的内容，再从 `~/.claude/skills` 和 `~/.agents/skills` 删除上述技能文件夹，以及 `~/.ai-setup` 和 `~/.madf`。
 

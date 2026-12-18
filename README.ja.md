@@ -8,6 +8,10 @@ MADF は、自分のパソコンで Claude Code、Codex、Antigravity を一つ�
 
 すでにインストールしてログイン済みの CLI をそのまま使います。サーバーはなく、Python 以外に必要なものもありません。
 
+<img src="assets/run.ja.gif" width="800" alt="MADF">
+
+17 分かかった実際の実行を早送りした動画です。Claude Code と Codex が、各国の会議時間を決めるウェブ画面を作りました。どの版も 90 件のテストに合格しましたが、Codex が誤った時間や選べない時間を見つけ、2 回差し戻しました。途中で Antigravity がプランの上限に達したため、MADF はその作業を Claude Code に回しました。動画内のレビュー文は短く翻訳したものです。[全過程、計画、成果物](examples/meeting-planner)（英語） MADF はトークンを節約する道具ではありません。この作業では AI 単独の約 2 倍のトークンを使い、時間も長くかかり、2 回目の実行ではこの問題を見逃しました。[測定比較](examples/meeting-planner/COMPARISON.md)（英語）
+
 ```mermaid
 flowchart LR
   Plan["計画または単独の作業"] --> Approve{"あなたの承認"}
@@ -21,6 +25,16 @@ flowchart LR
   Check -->|却下または失敗| Engine
   Check -->|承認| Result["結果 + 統計"]
 ```
+
+## 1 分でエンジンを試す
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+python -m madf demo     # macOS, Linux: python3
+```
+
+アカウントも API キーも不要で、Git と Python だけで動きます。ごく小さな例と用意した回答を使い、一時フォルダだけで作業し、何も送信しません。
 
 > 以前の名前は **AI Team Setup** です。古いリンク、`~/.ai-setup`、`AI_SETUP_*` 環境変数、`manage.py` のコマンドは引き続き使えます。
 
@@ -38,9 +52,36 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS、Linux | `bash ./install.sh` |
 
-インストーラーはファイルを検証したあと、三つのツールに共通の指示と 10 個のスキルを追加し、MADF を `~/.ai-setup/madf` にコピーします。指示ファイルに自分で書いた内容は残り、`.ai-setup.bak` にバックアップされます。同じ名前のスキルは上書きされるため、編集したものは先にバックアップしてください。
+インストーラーはファイルを検証したあと、三つのツールに共通の指示と 11 個のスキルを追加し、MADF を `~/.ai-setup/madf` にコピーします。指示ファイルに自分で書いた内容は残り、`.ai-setup.bak` にバックアップされます。同じ名前のスキルは上書きされるため、編集したものは先にバックアップしてください。
 
 エンジンだけを使う場合は、取得したフォルダーで `pip install .` を実行し、`madf` コマンドを使います。pip を使わない場合は、以下の `madf` を `python ~/.ai-setup/madf` に読み替えてください。
+
+## Claude Code から会話で頼む
+
+インストール後、いつものように Claude Code と会話し、`/madf` で始めます。
+
+```
+/madf レポート画面に CSV 書き出しを追加して
+```
+
+Claude がまとめ役になり、仕事の大きさに合う方式を選びます。
+
+| 仕事 | 方式 |
+|---|---|
+| 数か所の修正 | Claude が自分で直します |
+| ふつうの仕事 | AI 1 つが作り（コードは Codex、デザインは Antigravity）、Claude がレビューします |
+| 間違えられない仕事 | 計画方式: ある AI が間違えやすいケースを洗い出し、別の AI が先にテストを書き、Codex が実装し、さらに別の AI がそのケースで相互レビューします |
+
+計画方式は上の動画の実行と同じ順番です。同じ会議時間プランナーを 10 通りの方法で 17 回作って比べました。難しい落とし穴 3 つをすべて見つけたのは、この方式の 1 回目だけでした。ただしトークンは Claude だけの場合の約 2 倍、時間は約 2.5 倍かかり、2 回目は落とし穴を見逃しました。AI 1 つ、2 つ、3 つと共有メモリー（knowledge-mcp）の比較は[測定結果](examples/meeting-planner/COMPARISON.md)（英語）にあります。
+
+測定でわかったこと:
+
+- 小さな仕事は AI 1 つがいちばん安くて速いです。3 つの AI で分けると、トークンは 4〜10 倍かかり、基本の品質は同じでした。
+- 複数の AI のレビューは難しい落とし穴をより多く見つけましたが、毎回ではありません。
+- まとめ役は、コマンドを実行して結果を自分で確かめられる AI にします。Antigravity はコマンドを実行できません。
+- 実装を Codex に任せると Claude の使用量は約 57% 減りましたが、全体のトークンは増えました。
+
+以下のコマンドは、スクリプトや大きな計画を動かすときに使います。
 
 ## 使い方
 
@@ -122,7 +163,7 @@ madf skills enable simulation-test
 madf skills audit
 ```
 
-収録: agy-design、ai-team、data-license、design-review、feedback-apply、project-handoff、safe-deploy、simulation-test、verified-research、web-walkthrough
+収録: agy-design、ai-team、data-license、design-review、feedback-apply、madf、project-handoff、safe-deploy、simulation-test、verified-research、web-walkthrough
 
 アンインストールするには、`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` の `ai-setup:start` から `ai-setup:end` までを削除し、`~/.claude/skills` と `~/.agents/skills` から上記のスキルフォルダーを、ホームから `~/.ai-setup` と `~/.madf` を削除してください。
 

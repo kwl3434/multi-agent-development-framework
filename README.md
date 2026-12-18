@@ -8,6 +8,10 @@ MADF runs Claude Code, Codex and Antigravity as one team on your own computer. I
 
 It uses the CLIs you already installed and signed in to. There is no server and nothing to install besides Python.
 
+<img src="assets/run.en.gif" width="800" alt="MADF">
+
+A real run, sped up from 17 minutes. Claude Code and Codex built a meeting planner. Every version passed the 90 tests, but Codex found times that were wrong or could not be chosen and sent the page back twice. Antigravity ran out of its plan limit on the way, so MADF moved its work to Claude Code. Review texts in the video are shortened. [Full story, plan and result](examples/meeting-planner) MADF is not a way to save tokens: here it used about twice as many as one agent and took longer, and a second run missed this problem. [Measured comparison](examples/meeting-planner/COMPARISON.md)
+
 ```mermaid
 flowchart LR
   Plan["Plan or single task"] --> Approve{"Your approval"}
@@ -21,6 +25,16 @@ flowchart LR
   Check -->|rejected or failed| Engine
   Check -->|accepted| Result["Result + statistics"]
 ```
+
+## Try the engine in a minute
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+python -m madf demo     # macOS, Linux: python3
+```
+
+No account, no API key, nothing to install besides Git and Python. The demo uses a tiny example and scripted answers, works in a temporary folder and sends nothing.
 
 > Formerly **AI Team Setup**. Old links, `~/.ai-setup`, `AI_SETUP_*` variables and `manage.py` commands keep working.
 
@@ -38,9 +52,36 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS, Linux | `bash ./install.sh` |
 
-The installer verifies file checksums, adds shared instructions and ten skills for the three tools, and copies MADF to `~/.ai-setup/madf`. Text you wrote in the instruction files stays, and a `.ai-setup.bak` copy is made. Skills with the same names are overwritten, so back up any you edited.
+The installer verifies file checksums, adds shared instructions and eleven skills for the three tools, and copies MADF to `~/.ai-setup/madf`. Text you wrote in the instruction files stays, and a `.ai-setup.bak` copy is made. Skills with the same names are overwritten, so back up any you edited.
 
 Want only the engine? Run `pip install .` in the checkout and use the `madf` command. Without pip, replace `madf` below with `python ~/.ai-setup/madf`.
+
+## Use it from Claude Code
+
+After installing, talk to Claude Code as usual and start with `/madf`:
+
+```
+/madf Add a CSV export to the report page
+```
+
+Claude leads and picks a way that fits the size of the job:
+
+| Job | Way |
+|---|---|
+| A few edits | Claude does them itself |
+| An ordinary job | One AI builds, Codex for code or Antigravity for design, and Claude reviews |
+| A job that must not be wrong | The plan: one AI lists the cases that are easy to get wrong, a different AI writes tests first, Codex builds, and another AI cross-reviews those cases |
+
+The plan follows the same order as the run in the video. The same meeting planner was built 17 times in 10 ways, and only the first run of this plan caught all three hard traps. It used about twice the tokens and two and a half times the time of Claude alone, and its second run missed the traps. Results for one, two and three AIs and for shared memory (knowledge-mcp) are in the [measured comparison](examples/meeting-planner/COMPARISON.md).
+
+What the measurements showed:
+
+- For a small job one AI is the cheapest and fastest. Three AIs splitting the work used 4 to 10 times the tokens for the same basic quality.
+- Reviews by several AIs caught tricky traps more often, but not every time.
+- The lead should be an AI that can run commands and check the result. Antigravity cannot run commands.
+- With Codex writing the code, Claude usage was about 57% lower. Total tokens went up.
+
+The commands below are for scripts and for larger plans.
 
 ## Use
 
@@ -122,7 +163,7 @@ madf skills enable simulation-test
 madf skills audit
 ```
 
-Included: agy-design, ai-team, data-license, design-review, feedback-apply, project-handoff, safe-deploy, simulation-test, verified-research, web-walkthrough.
+Included: agy-design, ai-team, data-license, design-review, feedback-apply, madf, project-handoff, safe-deploy, simulation-test, verified-research, web-walkthrough.
 
 To uninstall, remove the text between the `ai-setup:start` and `ai-setup:end` markers in `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/AGENTS.md`, then delete these skill folders from `~/.claude/skills` and `~/.agents/skills`, plus `~/.ai-setup` and `~/.madf`.
 

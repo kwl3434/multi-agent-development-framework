@@ -8,6 +8,10 @@ MADF는 내 컴퓨터에서 Claude Code, Codex, Antigravity를 한 팀처럼 움
 
 이미 설치하고 로그인한 CLI를 그대로 씁니다. 서버가 없고, Python 말고 더 설치할 것도 없습니다.
 
+<img src="assets/run.ko.gif" width="800" alt="MADF">
+
+17분 걸린 실제 실행을 빨리 감은 영상입니다. Claude Code와 Codex가 여러 나라 회의 시간을 잡는 웹 화면을 만들었습니다. 모든 버전이 테스트 90개를 통과했지만, Codex가 틀린 시간과 고를 수 없는 시간을 찾아 두 번 돌려보냈습니다. 도중에 Antigravity의 구독 한도가 다 차서 MADF가 그 일을 Claude Code로 넘겼습니다. 영상 속 검토 글은 줄여서 번역했습니다. [전체 과정, 계획, 결과물](examples/meeting-planner) (영어) MADF는 토큰을 아끼는 도구가 아닙니다. 이 작업에서는 AI 하나보다 토큰을 약 두 배 썼고 더 오래 걸렸으며, 두 번째 실행에서는 이 문제를 놓쳤습니다. [측정 비교](examples/meeting-planner/COMPARISON.md) (영어)
+
 ```mermaid
 flowchart LR
   Plan["계획 또는 작업 하나"] --> Approve{"사용자 승인"}
@@ -21,6 +25,16 @@ flowchart LR
   Check -->|반려 또는 실패| Engine
   Check -->|통과| Result["결과 + 통계"]
 ```
+
+## 1분 만에 엔진 써 보기
+
+```sh
+git clone https://github.com/kwl3434/multi-agent-development-framework.git
+cd multi-agent-development-framework
+python -m madf demo     # macOS, Linux: python3
+```
+
+계정도 API 키도 필요 없고, Git과 Python만 있으면 됩니다. 아주 작은 예제와 미리 준비한 AI 답변을 쓰며, 임시 폴더에서만 작업하고 아무것도 전송하지 않습니다.
 
 > 예전 이름은 **AI Team Setup**입니다. 이전 링크, `~/.ai-setup` 폴더, `AI_SETUP_*` 환경 변수, `manage.py` 명령은 그대로 쓸 수 있습니다.
 
@@ -38,11 +52,38 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS, Linux | `bash ./install.sh` |
 
-설치기는 파일이 바뀌지 않았는지 확인한 뒤 세 도구에 공통 지침과 스킬 10개를 넣고, MADF를 `~/.ai-setup/madf`에 복사합니다. 지침 파일에 직접 쓴 내용은 남고 `.ai-setup.bak` 백업이 생깁니다. 이름이 같은 스킬은 덮어쓰므로 직접 고친 것이 있으면 먼저 백업하세요.
+설치기는 파일이 바뀌지 않았는지 확인한 뒤 세 도구에 공통 지침과 스킬 11개를 넣고, MADF를 `~/.ai-setup/madf`에 복사합니다. 지침 파일에 직접 쓴 내용은 남고 `.ai-setup.bak` 백업이 생깁니다. 이름이 같은 스킬은 덮어쓰므로 직접 고친 것이 있으면 먼저 백업하세요.
 
 엔진만 쓰려면 받은 폴더에서 `pip install .`을 실행하고 `madf` 명령을 쓰면 됩니다. pip 없이 쓸 때는 아래의 `madf`를 `python ~/.ai-setup/madf`로 바꾸세요.
 
 기존 사용자는 새로 받은 폴더에서 설치 명령을 다시 실행하면 됩니다. 한국어 지침과 꺼 둔 스킬, 사용 통계는 유지됩니다.
+
+## Claude Code에서 말로 시키기
+
+설치한 뒤 평소처럼 Claude Code와 대화하면서 `/madf`로 시작하면 됩니다.
+
+```
+/madf 보고서 화면에 CSV 내보내기를 추가해줘
+```
+
+Claude가 총괄을 맡아 일의 크기에 맞는 방식을 고릅니다.
+
+| 일 | 방식 |
+|---|---|
+| 몇 군데 수정 | Claude가 직접 합니다 |
+| 보통 일 | AI 하나가 만들고(코드는 Codex, 디자인은 Antigravity) Claude가 검토합니다 |
+| 틀리면 안 되는 일 | 계획 방식: 한 AI가 틀리기 쉬운 경우를 찾고, 다른 AI가 테스트를 먼저 쓰고, Codex가 구현하고, 또 다른 AI가 그 경우로 교차 검토합니다 |
+
+계획 방식은 위 영상의 실행과 같은 순서입니다. 같은 회의 시간 플래너를 10가지 방식으로 17번 만들어 비교했습니다. 어려운 함정 3개를 모두 잡은 것은 이 방식의 1회차뿐이었습니다. 대신 Claude 혼자보다 토큰은 약 2배, 시간은 약 2.5배 들었고, 2회차는 함정을 놓쳤습니다. AI 하나, 둘, 셋과 공유 기억(knowledge-mcp)을 비교한 결과는 [측정 비교](examples/meeting-planner/COMPARISON.md)(영어)에 있습니다.
+
+측정으로 알게 된 점은 다음과 같습니다.
+
+- 작은 일은 AI 하나가 가장 싸고 빠릅니다. 세 AI가 나눠 만들면 토큰이 4~10배 들었고, 기본 품질은 같았습니다.
+- 여러 AI의 검토는 까다로운 함정을 더 자주 잡았지만, 매번 잡지는 못했습니다.
+- 총괄은 명령을 실행해 결과를 직접 확인할 수 있는 AI가 맡아야 합니다. Antigravity는 명령을 실행하지 못합니다.
+- Codex에 구현을 맡기면 Claude 사용량은 약 57% 줄었지만, 전체 토큰은 늘었습니다.
+
+아래 명령들은 스크립트나 큰 계획을 돌릴 때 씁니다.
 
 ## 사용
 
@@ -133,6 +174,7 @@ madf skills audit
 | data-license | 자료 이용 조건 조사 |
 | design-review | 모바일과 PC 화면 검토 |
 | feedback-apply | 리뷰 분류와 수정 확인 |
+| madf | 대화에서 `/madf`로 다른 AI에게 일 맡기기 |
 | project-handoff | 작업 인수인계 |
 | safe-deploy | 배포 전 검사와 실제 페이지 비교 |
 | simulation-test | 충돌과 대기 시간 검증 |

@@ -8,7 +8,7 @@ files = [root / f for f in ("AGENTS.md", "manage.py", "install.py", "install.sh"
 for folder in ("skills", "madf", "i18n"):
     files.extend(p for p in (root / folder).rglob("*") if p.suffix in {".py", ".md", ".mjs", ".json"})
 entries = []
-for path in sorted(files):
+for path in sorted(files, key=lambda p: p.relative_to(root).as_posix()):  # Path order differs between Windows and others
     if path.resolve() != path:
         raise SystemExit("Redirected path: " + path.name)
     digest = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()

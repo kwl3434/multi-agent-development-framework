@@ -4,10 +4,11 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 
-from . import __version__, i18n, plan as plans
+from . import __version__, demo, i18n, plan as plans
 from .agents import build
 from .engine import Engine
 from .security import SecurityError, redact, required_approvals
@@ -51,9 +52,15 @@ class App:
         self.t = i18n.Messages(args.lang)
         self.config = load_config()
         self.agents = build(self.config)
+        self.opened = []
 
     def store(self):
-        return Store(config_folder())
+        self.opened.append(Store(config_folder()))
+        return self.opened[-1]
+
+    def close(self):
+        while self.opened:
+            self.opened.pop().close()
 
     def event(self, kind, **info):
         t = self.t
@@ -67,6 +74,8 @@ class App:
                 line += "\n    " + "\n    ".join(info["changed"][:20])
         elif kind in ("fallback", "review", "attempt_failed"):
             line = t("ev_" + kind, task=info["task"], agent=self.agents[info["agent"]].label, error=t("err_" + info.get("error", "")))
+            if info.get("detail"):
+                line += "\n    " + info["detail"].strip().replace("\n", "\n    ")
         elif kind == "failed":
             line = t("ev_failed", task=info["task"], error=t("err_" + info["error"])) + ("\n    " + info["detail"].replace("\n", "\n    ") if info["detail"] else "")
         elif kind == "read_changed":
@@ -101,9 +110,9 @@ class App:
         left = need - given
         if left:
             for x in sorted(left):
-                print(self.t("need_" + x))
+                print(self.t("need_" + x), file=sys.stderr if self.args.json else sys.stdout)
             try:
-                answer = input(self.t("approve_question")) if sys.stdin.isatty() else None
+                answer = input(self.t("approve_question")) if sys.stdin.isatty() and not self.args.json else None
             except EOFError:
                 answer = None
             if answer is None:
@@ -187,7 +196,10 @@ class App:
 
     def ask(self):
         a = self.args
-        task = {"id": "task", "prompt": a.prompt, "type": a.type, "agent": a.agent or "", "review": a.review,
+        if bool(a.prompt) == bool(a.file):
+            raise plans.PlanError("ask: give a prompt or --file")
+        prompt = a.prompt or Path(a.file).read_text(encoding="utf-8-sig")
+        task = {"id": "task", "prompt": prompt, "verify": [shlex.split(c) for c in a.verify or []], "type": a.type, "agent": a.agent or "", "review": a.review,
                 "access": "write" if a.write else "read", "files": a.files or [], "fallback": not a.no_fallback}
         return self.execute(plans.load({"tasks": [task]}), a.workspace)
 
@@ -250,6 +262,9 @@ class App:
         self.print_stats(self.store().stats(self.args.days))
         return 0
 
+    def demo(self):
+        return demo.run(self, 0 if self.args.fast else 1.5)
+
     def clean(self):
         print(self.t("cleaned", count=self.store().clean(self.args.days)))
         return 0
@@ -279,18 +294,22 @@ def parser():
             c.add_argument("--approve", help="write, run or write,run")
             c.add_argument("--dry-run", action="store_true", help="show agents and permissions, then stop")
 
+    c = sub.add_parser("demo", help="see the engine work in 10 seconds; no account, nothing is sent")
+    c.add_argument("--fast", action="store_true", help="without pauses")
     sub.add_parser("doctor", help="check the three CLIs")
     c = sub.add_parser("run", help="run a plan file")
     c.add_argument("file")
     c.add_argument("--workspace", default=".")
     limits(c)
     c = sub.add_parser("ask", help="run one task")
-    c.add_argument("prompt")
+    c.add_argument("prompt", nargs="?")
+    c.add_argument("--file", help="read the prompt from a file")
     c.add_argument("--type", default="auto", choices=["auto", *plans.ROUTES])
     c.add_argument("--agent", choices=list(plans.AGENTS))
     c.add_argument("--no-fallback", action="store_true")
     c.add_argument("--write", action="store_true", help="allow file edits (needs approval)")
     c.add_argument("--files", nargs="+", help="patterns the task may change")
+    c.add_argument("--verify", action="append", metavar="COMMAND", help="check command, for example \"npm test\"; repeatable (needs approval)")
     c.add_argument("--review", action="store_true", help="another agent must approve")
     c.add_argument("--workspace", default=".")
     limits(c)
@@ -323,8 +342,13 @@ def main(argv=None):
         return skills(argv[1:])
     args = parser().parse_args(argv)
     args.json = getattr(args, "json", False)
+    app = None
     try:
-        return getattr(App(args), args.command)()
+        app = App(args)
+        return getattr(app, args.command)()
     except (plans.PlanError, SecurityError, OSError, json.JSONDecodeError) as e:
         print("madf: " + redact(str(e)), file=sys.stderr)
         return 2
+    finally:
+        if app:
+            app.close()
