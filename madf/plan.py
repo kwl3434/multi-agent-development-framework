@@ -28,6 +28,14 @@ WORDS = {
     "plan": r"\bplan\b|architect|roadmap|계획|설계|规划|方案|架构|計画|設計",
     "implement": r"implement|\bfix\b|\bbug|refactor|\bcode\b|\badd\b|build|구현|수정|버그|고쳐|추가|코드|实现|修复|代码|重构|実装|修正|バグ|コード",
 }
+# Only refine research routing, without changing how auto selects a task type.
+UI_RESEARCH = re.compile(
+    r"\b(?:ui|ux|screens?(?![- ]?scrap)|screenshots?|layouts?|user[ -]+flows?|user interface|user experience|design examples?)\b"
+    r"|화면|사용(?:자)?\s*흐름|사용자\s*경험|레이아웃|디자인\s*사례"
+    r"|界面|屏幕|布局|用户体验|(?:用户|使用|操作)流程|设计(?:案例|示例)"
+    r"|画面|レイアウト|ユーザー?フロー|操作の流れ|デザイン(?:事例|例)",
+    re.I | re.ASCII,
+)
 ID = re.compile(r"[A-Za-z0-9_-]{1,40}")
 
 
@@ -137,7 +145,13 @@ def load(data):
 
 def candidates(task, routes=None):
     """Agents to try, in order."""
-    order = list(({**ROUTES, **(routes or {})})[task.routed_type()])
+    kind = task.routed_type()
+    if routes and kind in routes:
+        order = list(routes[kind])
+    elif kind == "research" and UI_RESEARCH.search(task.prompt):
+        order = ["antigravity", "codex", "claude"]
+    else:
+        order = list(ROUTES[kind])
     if task.agent:
         if not task.fallback:
             return [task.agent]

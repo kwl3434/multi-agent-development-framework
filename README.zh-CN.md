@@ -70,6 +70,7 @@ Claude 负责统筹，按工作大小选择方式：
 |---|---|
 | 改几处 | Claude 自己改 |
 | 普通工作 | 一个 AI 来做（代码用 Codex，设计用 Antigravity），Claude 审查 |
+| 调研（`research`） | 界面、用户流程等 UI/UX 案例优先交给 Antigravity，其他调研优先交给 Codex。每项调研一次只交给一个 AI。 |
 | 不能出错的工作 | 计划方式：一个 AI 找出容易出错的情况，另一个 AI 先写测试，Codex 实现，再由另一个 AI 用这些情况交叉审查 |
 
 计划方式与上面视频中的运行顺序相同。同一个会议时间规划器用 10 种方式做了 17 次，只有这种方式的第 1 次抓住了全部 3 个难点。但它的 token 约为只用 Claude 的 2 倍，时间约 2.5 倍，第 2 次也漏掉了难点。一个、两个、三个 AI 以及共享记忆（knowledge-mcp）的对比见[实测对比](examples/meeting-planner/COMPARISON.md)（英文）。

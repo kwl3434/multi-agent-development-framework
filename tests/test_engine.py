@@ -76,6 +76,13 @@ class EngineTest(Base):
         self.assertEqual([x["name"] for x in self.log()], ["codex", "codex", "claude", "claude"])  # codex is not asked again
         self.assertEqual(self.row()["agent"], "claude")
 
+    def test_ui_research_falls_back_sequentially(self):
+        self.steps("antigravity", {"fail": "boom"})
+        self.assertEqual(self.go({"prompt": "Research login screens", "retries": 0}), {"t0": "done"})
+        calls = self.log()
+        self.assertEqual([call["name"] for call in calls], ["antigravity", "codex"])
+        self.assertLessEqual(calls[0]["end"], calls[1]["start"])
+
     def test_retry_same_agent_recovers(self):
         self.steps("codex", {"exit": 3, "stderr": "boom"})
         self.go({})
@@ -274,6 +281,14 @@ class CliTest(Base):
         self.assertFalse(self.log())
         self.assertIn("edits files", self.cli("ask", "x", "--write", "--dry-run"))
         self.cli("ask", "x", "--write", "--approve", "write")
+
+    def test_research_dry_run_and_execution(self):
+        data = {"tasks": [{"id": "a", "prompt": "Research login screens"}]}
+        (self.ws / "p.json").write_text(json.dumps(data), encoding="utf-8")
+        self.assertIn("Antigravity > Codex > Claude Code", self.cli("run", "p.json", "--dry-run"))
+        self.assertFalse(self.log())
+        self.cli("run", "p.json")
+        self.assertEqual([call["name"] for call in self.log()], ["antigravity"])
 
     def test_plan_then_run(self):
         good = {"goal": "g", "context": "", "tasks": [{"id": "one", "prompt": "p", "type": "research"}]}

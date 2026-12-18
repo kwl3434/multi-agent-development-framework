@@ -70,6 +70,7 @@ Claude leads and picks a way that fits the size of the job:
 |---|---|
 | A few edits | Claude does them itself |
 | An ordinary job | One AI builds, Codex for code or Antigravity for design, and Claude reviews |
+| Research (`research`) | MADF tries one AI at a time. Antigravity goes first for screens, user flows and other UI/UX examples. Codex goes first for other research. |
 | A job that must not be wrong | The plan: one AI lists the cases that are easy to get wrong, a different AI writes tests first, Codex builds, and another AI cross-reviews those cases |
 
 The plan follows the same order as the run in the video. The same meeting planner was built 17 times in 10 ways, and only the first run of this plan caught all three hard traps. It used about twice the tokens and two and a half times the time of Claude alone, and its second run missed the traps. Results for one, two and three AIs and for shared memory (knowledge-mcp) are in the [measured comparison](examples/meeting-planner/COMPARISON.md).
