@@ -52,7 +52,7 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS、Linux | `bash ./install.sh` |
 
-安装程序会先校验文件，然后为三个工具添加通用说明和 11 个技能，并把 MADF 复制到 `~/.ai-setup/madf`。你在说明文件中写的内容会保留，并生成 `.ai-setup.bak` 备份。同名技能会被覆盖，如有修改请先备份。
+安装程序会先校验文件，然后为三个工具添加通用说明和 10 个技能，并把 MADF 复制到 `~/.ai-setup/madf`。你在说明文件中写的内容会保留，并生成 `.ai-setup.bak` 备份。同名技能会被覆盖，如有修改请先备份。
 
 只想使用引擎？在下载的目录中运行 `pip install .`，然后使用 `madf` 命令。不使用 pip 时，请把下文的 `madf` 换成 `python ~/.ai-setup/madf`。
 
@@ -163,7 +163,7 @@ madf skills enable simulation-test
 madf skills audit
 ```
 
-包含：agy-design、ai-team、data-license、design-review、feedback-apply、madf、project-handoff、safe-deploy、simulation-test、verified-research、web-walkthrough。
+包含：agy-design、data-license、design-review、feedback-apply、madf、project-handoff、safe-deploy、simulation-test、verified-research、web-walkthrough。
 
 卸载时，请删除 `~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` 中从 `ai-setup:start` 到 `ai-setup:end` 的内容，再从 `~/.claude/skills` 和 `~/.agents/skills` 删除上述技能文件夹，以及 `~/.ai-setup` 和 `~/.madf`。
 

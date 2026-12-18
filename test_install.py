@@ -59,7 +59,7 @@ class InstallTest(unittest.TestCase):
         rules = home / ".claude/CLAUDE.md"
         rules.parent.mkdir(parents=True)
         rules.write_bytes("내 규칙\r\n\r\n<!-- ai-setup:start -->\n## 공통 작업 방식\n옛 내용\n<!-- ai-setup:end -->\n끝 줄\n".encode("utf-8"))
-        (home / ".ai-setup/disabled/.claude/ai-team").mkdir(parents=True)
+        (home / ".ai-setup/disabled/.claude/design-review").mkdir(parents=True)
         (home / ".ai-setup/counts.db").write_bytes(b"keep")
         self.install(home, "")
         text = rules.read_bytes().decode("utf-8")
@@ -68,8 +68,8 @@ class InstallTest(unittest.TestCase):
         self.assertIn("쉬운 한국어", text)
         self.assertNotIn("옛 내용", text)
         self.assertIn("옛 내용", (home / ".claude/CLAUDE.md.ai-setup.bak").read_text(encoding="utf-8"))
-        self.assertFalse((home / ".claude/skills/ai-team").exists())
-        self.assertTrue((home / ".agents/skills/ai-team/SKILL.md").exists())
+        self.assertFalse((home / ".claude/skills/design-review").exists())
+        self.assertTrue((home / ".agents/skills/design-review/SKILL.md").exists())
         self.assertEqual((home / ".ai-setup/counts.db").read_bytes(), b"keep")
         before = text
         self.install(home, "")
