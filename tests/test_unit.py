@@ -53,6 +53,34 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(plan.candidates(t(agent="codex", fallback=False)), ["codex"])
         self.assertEqual(plan.candidates(t(type="docs"), {"docs": ["codex"]}), ["codex"])
 
+    def test_research_routing(self):
+        prices = plan.Task("a", "경쟁 서비스 10곳의 가격을 조사해줘")
+        self.assertEqual(prices.routed_type(), "research")
+        self.assertEqual(plan.candidates(prices), ["codex", "claude", "antigravity"])
+        scraping = plan.Task("a", "Research Python libraries for screen-scraping", type="research")
+        self.assertEqual(plan.candidates(scraping)[0], "codex")
+        for prompt, kind in (
+            ("경쟁 앱의 로그인 화면과 사용 흐름 사례를 조사해줘", "research"),
+            ("사용 흐름을 조사해줘", "auto"),
+            ("Research checkout user flows", "auto"),
+            ("Compare login screens", "auto"),
+            ("競合アプリのユーザーフローを調査して", "auto"),
+            ("调查竞品的用户流程", "auto"),
+            ("경쟁 앱의 UI/UX를 조사해줘", "research"),
+        ):
+            with self.subTest(prompt=prompt):
+                task = plan.Task("a", prompt, type=kind)
+                self.assertEqual(task.routed_type(), "research")
+                self.assertEqual(plan.candidates(task), ["antigravity", "codex", "claude"])
+
+    def test_research_overrides(self):
+        task = plan.Task("a", "Research UI layouts", type="research")
+        routes = {"research": ["claude", "codex"]}
+        self.assertEqual(plan.candidates(task, routes), ["claude", "codex"])
+        task.agent = "codex"
+        self.assertEqual(plan.candidates(task), ["codex", "antigravity", "claude"])
+        self.assertEqual(plan.candidates(task, routes), ["codex", "claude"])
+
     def test_extract_json(self):
         self.assertEqual(plan.extract_json('x {bad} {"a":1} ```{"verdict":"approve"}```', "verdict"), {"verdict": "approve"})
         self.assertIsNone(plan.extract_json("{ nothing", "verdict"))

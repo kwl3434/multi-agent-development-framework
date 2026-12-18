@@ -52,6 +52,13 @@ class ScriptTest(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn(text, r.stdout)
 
+    def test_check_quotes_reads_agy_output(self):
+        fact = {"id": 1, "field": "f", "value": "5", "url": "https://x.test", "quote": "a"}
+        (self.dir / "agy.json").write_text(json.dumps({"status": "SUCCESS", "response": "", "structured_output": {"facts": [fact]}}), encoding="utf-8")
+        r = self.run_script(sys.executable, str(SKILLS / "verified-research/scripts/check_quotes.py"), "agy.json", lang="ko")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("문구가 짧음 1", r.stdout)
+
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_walk_usage(self):
         script = str(SKILLS / "web-walkthrough/scripts/walk.mjs")

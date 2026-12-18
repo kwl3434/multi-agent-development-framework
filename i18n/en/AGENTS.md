@@ -8,8 +8,8 @@
 ## Who does what
 
 - Design: Antigravity (`agy`)
-- Repetitive research and collecting material: Codex (`codex`)
-- Planning, merging, checking and explaining to the user: Claude Code (`claude`)
+- Research and collecting material: split by need and give each job to one tool. Repetitive research and collecting across many items: Codex (`codex`). UI/UX examples such as screens and user flows: Antigravity (`agy`).
+- Planning, merging, checking and explaining to the user: Claude Code (`claude`). Claude Code checks research results against their sources and marks values that cannot be confirmed as "unconfirmed".
 
 Use this split only when you are the tool talking with the user. If another tool gave you the work, finish just that work yourself and do not call further tools. If the right tool is missing or not signed in, say so and do it yourself.
 
