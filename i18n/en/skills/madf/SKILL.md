@@ -1,6 +1,6 @@
 ---
 name: madf
-description: Use when the user gives work through /madf or mentions MADF. The AI in this conversation leads. It runs a MADF plan in which one AI lists the cases that are easy to get wrong, a different AI writes tests first, Codex builds, and another AI cross-reviews. Then it checks the result itself and reports back. Skip this if another AI assigned you the work.
+description: Use for any development work, building or changing code or features, even when the user does not type /madf. The AI in this conversation leads. By the size of the job it does the work itself, hands it to Codex or Antigravity, or runs a MADF plan: find the cases that are easy to get wrong, a different AI writes tests first, Codex builds, another AI cross-reviews. Then it checks the result and reports back. Not for answering questions, explaining or simple research. Skip this if another AI assigned you the work.
 ---
 
 # Giving work to several AIs through MADF

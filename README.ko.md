@@ -60,7 +60,7 @@ cd multi-agent-development-framework
 
 ## Claude Code에서 말로 시키기
 
-설치한 뒤 평소처럼 Claude Code와 대화하면서 `/madf`로 시작하면 됩니다.
+설치한 뒤 평소처럼 Claude Code에 개발 일을 시키면 MADF 방식이 자동으로 쓰입니다. `/madf`로 시작해도 됩니다.
 
 ```
 /madf 보고서 화면에 CSV 내보내기를 추가해줘

@@ -58,7 +58,7 @@ Want only the engine? Run `pip install .` in the checkout and use the `madf` com
 
 ## Use it from Claude Code
 
-After installing, talk to Claude Code as usual and start with `/madf`:
+After installing, give Claude Code development work as usual and it uses MADF on its own. You can also start with `/madf`:
 
 ```
 /madf Add a CSV export to the report page

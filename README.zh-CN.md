@@ -58,7 +58,7 @@ cd multi-agent-development-framework
 
 ## 在 Claude Code 中用对话安排工作
 
-安装后，像平时一样和 Claude Code 对话，用 `/madf` 开头即可：
+安装后，像平时一样让 Claude Code 做开发工作，它会自动使用 MADF。也可以用 `/madf` 开头：
 
 ```
 /madf 给报表页面添加 CSV 导出
