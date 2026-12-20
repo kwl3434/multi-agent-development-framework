@@ -52,7 +52,8 @@ python "$HOME/.ai-setup/madf" ask --file brief.md --agent codex --write --files 
 - **文件名和检查命令:** 按项目修改。写测试的 AI 和实现的 AI 必须不同。
 - **运行:** 先用 `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run` 确认负责的 AI 和权限。然后在后台运行 `run tools/plan.json --approve write,run --max-tokens 3000000`。先看 `git status`,再在 Git 仓库根目录运行,期间不要改同样的文件。
 - **批准:** 只有用户要求了这些修改时才加 `--approve`。
-- **中途停止时:** 因额度或错误停止时,用 `resume 运行ID` 只继续未完成的任务。
+- **中途停止时:** 用 `status 运行ID` 查看已完成的任务。确认上次运行已经结束并检查本地文件的改动。在服务商处查看额度是否恢复，用 `doctor` 检查可用的替代 AI。
+- **恢复运行:** 用 `resume 运行ID --dry-run` 预览整个计划和权限。重新确认授权范围和预算上限后，用 `resume 运行ID` 仅重新执行未完成的任务。中断的任务可能已经修改了部分文件。
 
 ## 3. 亲自检查
 

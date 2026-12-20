@@ -52,7 +52,8 @@ python "$HOME/.ai-setup/madf" ask --file 지시서.md --agent codex --write --fi
 - **파일 이름과 검사 명령:** 프로젝트에 맞게 바꾼다. 테스트를 쓰는 AI와 구현하는 AI는 서로 달라야 한다.
 - **실행:** 먼저 `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run`으로 맡을 AI와 권한을 확인한다. 그다음 `run tools/plan.json --approve write,run --max-tokens 3000000`을 백그라운드로 돌린다. Git 저장소의 맨 위 폴더에서 `git status`를 본 뒤 실행하고, 그동안 같은 파일을 고치지 않는다.
 - **승인:** `--approve`는 사용자가 그 수정을 시켰을 때만 붙인다.
-- **멈췄을 때:** 한도나 오류로 멈추면 `resume 실행ID`로 남은 작업만 이어 간다.
+- **멈췄을 때:** `status 실행ID`로 완료된 단계를 확인하고, 기존 실행이 끝났는지와 작업 폴더의 변경 사항을 확인한다. 한도가 회복됐거나 대체할 AI가 있는지 `doctor`와 해당 서비스에서 확인한다.
+- **이어 하기:** `resume 실행ID --dry-run`은 전체 계획과 권한을 보여 준다. 승인 범위와 사용량 제한을 다시 확인한 뒤 `resume 실행ID`로 미완료 단계만 다시 실행한다. 중단된 단계가 이미 파일 일부를 수정했을 수 있다.
 
 ## 3. 직접 확인하기
 

@@ -52,7 +52,8 @@ python "$HOME/.ai-setup/madf" ask --file brief.md --agent codex --write --files 
 - **ファイル名と検査コマンド:** プロジェクトに合わせて変えます。テストを書く AI と実装する AI は別にします。
 - **実行:** まず `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run` で担当の AI と権限を確かめます。そのあと `run tools/plan.json --approve write,run --max-tokens 3000000` をバックグラウンドで実行します。`git status` を見てから Git リポジトリの一番上のフォルダーで実行し、その間は同じファイルを直しません。
 - **承認:** `--approve` はユーザーがその変更を頼んだときだけ付けます。
-- **止まったとき:** 上限やエラーで止まったら、`resume 実行ID` で残りの作業だけ続けます。
+- **止まったとき:** `status 実行ID` で完了した作業を確認します。前の実行が終了したこととファイルの変更内容を確認します。利用枠の回復は提供元で、代わりに使える AI は `doctor` で確認します。
+- **再開:** `resume 実行ID --dry-run` で計画全体と権限を確認します。承認範囲と予算上限を見直してから `resume 実行ID` で未完了の作業だけを再実行します。中断した作業が既にファイルを変更している場合があります。
 
 ## 3. 自分で確かめる
 
