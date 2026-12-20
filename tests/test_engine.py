@@ -159,6 +159,12 @@ class EngineTest(Base):
         self.assertEqual([c["name"] for c in self.log()].count("codex"), 1)
         self.assertEqual(self.row("a")["status"], "done")
 
+    def test_claude_weekly_limit_switches_agent_without_retry(self):
+        self.steps("claude", {"fail": "You've hit your weekly limit"})
+        self.go({"id": "a", "type": "plan"}, {"id": "b", "type": "plan", "depends_on": ["a"]})
+        self.assertEqual([call["name"] for call in self.log()], ["claude", "codex", "codex"])
+        self.assertEqual(self.row("b")["status"], "done")
+
     def test_changes_add_up_over_retries(self):
         self.steps("codex", {"write": {"a.txt": "1"}}, {"write": {"b.txt": "1"}})
         self.steps("claude", {"text": '{"verdict": "reject", "issues": ["more"]}'})

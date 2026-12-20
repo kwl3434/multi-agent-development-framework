@@ -17,7 +17,7 @@ from . import process, security
 ERRORS = (
     ("permission", re.compile(r"auto-denied|permission .{0,60}(denied|required)|headless mode cannot prompt", re.I)),
     # A used-up plan comes back in hours or days, so waiting a few seconds is pointless.
-    ("quota", re.compile(r"quota reached|usage limit|hit your limit|resets? in \d+h", re.I)),
+    ("quota", re.compile(r"quota reached|usage limit|hit your (?:daily |weekly |monthly )?limit\b|resets? in \d+h", re.I)),
     ("rate_limit", re.compile(r"\b429\b|rate.?limit|quota|overloaded|limit reached|RESOURCE_EXHAUSTED", re.I)),
     ("auth", re.compile(r"\b401\b|not (logged|signed) in|log ?in|sign in|unauthori[sz]ed|authenticat|invalid api key|credential", re.I)),
 )
@@ -172,7 +172,7 @@ class Claude(Agent):
         cached = u.get("cache_read_input_tokens") or 0
         text = d.get("result") or ""
         bad = d.get("is_error") or d.get("subtype") != "success"
-        return Result(text=text, error="crash" if bad else "", detail=(text or str(d.get("subtype"))) if bad else "",
+        return Result(text=text, error=classify(text) if bad else "", detail=(text or str(d.get("subtype"))) if bad else "",
                       input_tokens=(u.get("input_tokens") or 0) + (u.get("cache_creation_input_tokens") or 0) + cached,
                       cached_tokens=cached, output_tokens=u.get("output_tokens") or 0, cost=d.get("total_cost_usd"))
 

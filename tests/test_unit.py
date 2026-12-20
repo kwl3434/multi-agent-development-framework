@@ -86,6 +86,19 @@ class PlanTest(unittest.TestCase):
         self.assertIsNone(plan.extract_json("{ nothing", "verdict"))
 
 
+class SkillPlanTest(unittest.TestCase):
+    def test_localized_plans(self):
+        for root in [ROOT, *(ROOT / "i18n" / lang for lang in i18n.LANGS if lang != "ko")]:
+            with self.subTest(root=root):
+                skill = (root / "skills/madf/SKILL.md").read_text(encoding="utf-8")
+                examples = re.findall(r"```json\s+(.*?)```", skill, re.S)
+                self.assertTrue(examples)
+                for example in examples:
+                    tasks = plan.load(json.loads(example)).tasks
+                    owners = {task.id: plan.candidates(task)[0] for task in tasks}
+                    self.assertNotEqual(owners["tests"], owners["build"])
+
+
 class SecurityTest(unittest.TestCase):
     def test_redact(self):
         with mock.patch.dict(os.environ, {"MY_SERVICE_TOKEN": "correct-horse-battery"}):
@@ -138,6 +151,16 @@ class AdapterTest(unittest.TestCase):
                            ("code 429: Individual quota reached. Resets in 145h29m33s.", "quota"), ("Not logged in. Please run /login", "auth"), ("boom", "crash"),
                            ('a tool required the "read_file" permission that headless mode cannot prompt for, so it was auto-denied', "permission")):
             self.assertEqual(agents.classify(text), kind)
+
+    def test_claude_limit_in_result(self):
+        for period in ("", "daily ", "weekly ", "monthly "):
+            message = "You've hit your " + period + "limit"
+            for failed in (True, False):
+                with self.subTest(period=period, failed=failed):
+                    raw = json.dumps({"subtype": "success", "is_error": failed, "result": message})
+                    result = agents.Claude().parse(raw)
+                    self.assertEqual(result.error, "quota" if failed else "")
+                    self.assertEqual(result.text, message)
 
     def test_price(self):
         a = agents.Codex({"price": {"input": 2, "cached": 1, "output": 10}})

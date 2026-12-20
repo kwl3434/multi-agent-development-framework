@@ -52,7 +52,8 @@ Write the plan to a file such as `tools/plan.json`. Without a screen, drop `look
 - **File names and check commands:** change them to fit the project. The AI that writes the tests and the AI that builds must differ.
 - **Run it:** first check the agents and permissions with `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run`. Then run `run tools/plan.json --approve write,run --max-tokens 3000000` in the background. Start from the top folder of the Git repository after looking at `git status`, and do not edit the same files meanwhile.
 - **Approval:** add `--approve` only for changes the user asked for.
-- **If it stops:** after a limit or an error, `resume RUN_ID` continues only the unfinished tasks.
+- **If it stops:** use `status RUN_ID` to see completed steps. Check that the previous run has ended and inspect local changes. Check the provider for quota resets and use `doctor` to find available alternatives.
+- **Resume safely:** `resume RUN_ID --dry-run` previews the entire plan and its permissions. Recheck approvals and budget limits before using `resume RUN_ID`. Only unfinished tasks run again. An interrupted task may already have changed files.
 
 ## 3. Check it yourself
 
