@@ -162,6 +162,29 @@ class AdapterTest(unittest.TestCase):
                     self.assertEqual(result.error, "quota" if failed else "")
                     self.assertEqual(result.text, message)
 
+    def test_claude_empty_or_noisy_output(self):
+        # An empty stdout used to raise IndexError and stop the whole run as an internal error.
+        self.assertEqual(agents.Claude().parse("").text, "")
+        self.assertEqual(agents.Claude().parse("  \n").error, "")
+        ok = '{"type":"result","subtype":"success","is_error":false,"result":"done","usage":{"output_tokens":3}}'
+        self.assertEqual(agents.Claude().parse(ok + "\nwarning: something\n").text, "done")
+        with self.assertRaises(ValueError):
+            agents.Claude().parse("Segmentation fault")
+
+    def test_empty_output_is_a_task_error_not_a_crash(self):
+        raw = mock.Mock(out="", err="", code=0, cancelled=False, timed_out=False)
+        a = agents.Claude()
+        with mock.patch.object(a, "base", return_value=["claude"]), mock.patch.object(agents.process, "run", return_value=raw):
+            r = a.invoke("hi", "write", ROOT)
+        self.assertEqual(r.error, "empty")
+        raw.code = 1
+        raw.err = "Killed"
+        with mock.patch.object(a, "base", return_value=["claude"]), mock.patch.object(agents.process, "run", return_value=raw):
+            self.assertEqual(a.invoke("hi", "write", ROOT).error, "crash")
+        with mock.patch.object(a, "base", return_value=["claude"]), \
+                mock.patch.object(a, "parse", side_effect=IndexError("x")), mock.patch.object(agents.process, "run", return_value=raw):
+            self.assertEqual(a.invoke("hi", "write", ROOT).error, "bad_output")
+
     def test_price(self):
         a = agents.Codex({"price": {"input": 2, "cached": 1, "output": 10}})
         r = agents.Result(input_tokens=3_000_000, cached_tokens=1_000_000, output_tokens=100_000)
