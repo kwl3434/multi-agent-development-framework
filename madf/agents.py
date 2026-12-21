@@ -119,7 +119,7 @@ class Agent:
             return Result(error="missing", detail=str(e))
         try:
             result = self.parse(raw.out)
-        except (ValueError, KeyError, TypeError, AttributeError):
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError):
             result = Result(error="bad_output", detail=raw.out[-2000:])
         if raw.cancelled:
             result.error = "cancelled"
@@ -167,7 +167,14 @@ class Claude(Agent):
         return args, prompt
 
     def parse(self, out):
-        d = json.loads(out.strip().splitlines()[-1])
+        # The result is the last JSON line. No output at all (the CLI was killed
+        # or crashed before printing) is an empty answer, not a MADF error.
+        lines = [x for x in out.splitlines() if x.strip().startswith("{")]
+        if not lines:
+            if out.strip():
+                raise ValueError("no JSON result")
+            return Result()
+        d = json.loads(lines[-1])
         u = d.get("usage") or {}
         cached = u.get("cache_read_input_tokens") or 0
         text = d.get("result") or ""
