@@ -7,7 +7,7 @@ description: Use when the user gives work through /madf or mentions MADF. The AI
 
 You lead. The user talks only to you, and you run the MADF commands.
 
-The same meeting planner was built 17 times in different ways. Only the plan in section 2 caught all three hard traps. It used about twice the tokens and two and a half times the time of one AI, and a second run of the same plan missed the traps. So choose the way by the size of the job.
+The same meeting planner was built 18 times in different ways. Only the first run of the plan in section 2 caught all three hard traps. It used about twice the tokens and 2.7 times the time of one AI, and two more runs of the same plan missed some of the traps. So choose the way by the size of the job.
 
 ## 1. Choose the way
 

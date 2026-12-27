@@ -10,7 +10,9 @@ It uses the CLIs you already installed and signed in to. There is no server and 
 
 <img src="assets/run.en.gif" width="800" alt="MADF">
 
-A real run, sped up from 17 minutes. Claude Code and Codex built a meeting planner. Every version passed the 90 tests, but Codex found times that were wrong or could not be chosen and sent the page back twice. Antigravity ran out of its plan limit on the way, so MADF moved its work to Claude Code. Review texts in the video are shortened. [Full story, plan and result](examples/meeting-planner) MADF is not a way to save tokens: here it used about twice as many as one agent and took longer, and a second run missed this problem. [Measured comparison](examples/meeting-planner/COMPARISON.md)
+A real run, sped up from 20 minutes. Three AIs built a meeting planner: Claude Code wrote the tests, Codex the time calculations and Antigravity the page. All 39 tests passed, but Claude Code's review found that pressing Ctrl+C changed the chosen meeting time instead of copying it. The page went back to Antigravity and was fixed. The review text in the video is shortened. [Full story, plan and result](examples/meeting-planner)
+
+MADF is not a way to save tokens: this plan uses about twice as many as one agent and takes longer. A review does not catch everything either. The finished page still cannot offer a common time that falls on a quarter hour, such as 21:45. [Measured comparison](examples/meeting-planner/COMPARISON.md)
 
 ```mermaid
 flowchart LR
@@ -54,6 +56,8 @@ cd multi-agent-development-framework
 
 The installer verifies file checksums, adds shared instructions and seventeen skills for the three tools, and copies MADF to `~/.ai-setup/madf`. Text you wrote in the instruction files stays, and a `.ai-setup.bak` copy is made. Skills with the same names are overwritten, so back up any you edited.
 
+Already installed? Run `git pull` and the install command again. Skills you turned off and usage statistics stay as they are.
+
 Want only the engine? Run `pip install .` in the checkout and use the `madf` command. Without pip, replace `madf` below with `python ~/.ai-setup/madf`.
 
 ## Use it from Claude Code
@@ -73,7 +77,7 @@ Claude leads and picks a way that fits the size of the job:
 | Research (`research`) | MADF tries one AI at a time. Antigravity goes first for screens, user flows and other UI/UX examples. Codex goes first for other research. |
 | A job that must not be wrong | The plan: one AI lists the cases that are easy to get wrong, a different AI writes tests first, Codex builds, and another AI cross-reviews those cases |
 
-The plan follows the same order as the run in the video. The same meeting planner was built 17 times in 10 ways, and only the first run of this plan caught all three hard traps. It used about twice the tokens and two and a half times the time of Claude alone, and its second run missed the traps. Results for one, two and three AIs and for shared memory (knowledge-mcp) are in the [measured comparison](examples/meeting-planner/COMPARISON.md).
+The plan follows the same order as the run in the video. The same meeting planner was built 18 times in 10 ways, and only the first run of this plan caught all three hard traps. It used about twice the tokens and 2.7 times the time of Claude alone, and its two later runs missed some of the traps. Results for one, two and three AIs and for shared memory (knowledge-mcp) are in the [measured comparison](examples/meeting-planner/COMPARISON.md).
 
 What the measurements showed:
 
@@ -97,6 +101,8 @@ madf resume RUN_ID                             # only the unfinished tasks
 madf status RUN_ID --output
 madf stats --days 30
 ```
+
+**When a plan runs out:** an agent that has reached its usage limit is not tried again in that run, and the next agent takes over at once. If nobody is left, that task fails and the tasks that need it are skipped, but finished work is kept. Look at `madf status RUN_ID` and `git diff` first, because a stopped task may have left half-made edits. Then `madf resume RUN_ID` runs only what is unfinished.
 
 The language follows your system. Change it with `--lang` or `MADF_LANG`: `en`, `ko`, `zh-CN`, `ja`.
 
@@ -146,12 +152,12 @@ More in [SECURITY.md](SECURITY.md).
 | Common interface for three CLIs | Parallel editing in separate worktrees |
 | Routing by task type, in four languages | Routing that learns from past results |
 | Parallel and sequential runs, shared context and state | Live view of agent output, web dashboard |
-| Retry, fallback, timeout, cancel, resume | Lock against two MADF runs in one folder |
+| Retry, immediate switch when a plan runs out, timeout, cancel, resume | Lock against two MADF runs in one folder |
 | Checks, cross review, change tracking | Shell commands run by the agents themselves |
 | Token, cost and time statistics, limits | Automatic commit, merge or deploy (by design) |
 | Skill installer and manager | PyPI package |
 
-Limits worth knowing: only Claude reports a cost, so the others show "unknown" unless you set a price. Limits are checked before each call, so a running call can go past them. Read-only mode relies on each CLI's own controls. CI tests use stand-in CLIs; real CLIs were tried on Windows only.
+Limits worth knowing: only Claude reports a cost, so the others show "unknown" unless you set a price. Limits are checked before each call, so a running call can go past them. Read-only mode relies on each CLI's own controls. CI tests use stand-in CLIs; real CLIs were tried on Windows only, last on 27 December 2026 with Claude Code 2.1.358, Codex 0.177.4 and Antigravity 1.6.4.
 
 ## Skills
 
@@ -164,7 +170,27 @@ madf skills enable simulation-test
 madf skills audit
 ```
 
-Included: agy-design, android-emulator, android-test-release, app-i18n, character-art, data-license, design-review, feedback-apply, game-balance, game-music, madf, play-store-launch, project-handoff, safe-deploy, simulation-test, verified-research, web-walkthrough.
+More in [MANAGER.md](MANAGER.md) (Korean).
+
+| Skill | Use |
+|---|---|
+| agy-design | Hand design work to Antigravity and check the result |
+| android-emulator | Try an app on an Android emulator and collect the screens |
+| android-test-release | Build an Android test release, check its contents, prepare a signing folder |
+| app-i18n | Add languages and find missing translations |
+| character-art | Draw character poses in one style and cut them out |
+| data-license | Check the terms for using data |
+| design-review | Review mobile and desktop screens |
+| feedback-apply | Sort user feedback and check the fixes |
+| game-balance | Tune difficulty and numbers with bots |
+| game-music | Compose background music and check the loop point |
+| madf | Split development work between several AIs and review it (`/madf`) |
+| play-store-launch | Prepare a first Google Play launch |
+| project-handoff | Hand work over to a new conversation or another AI |
+| safe-deploy | Check before deploying, then compare the live page |
+| simulation-test | Check collisions and waiting times in simulations |
+| verified-research | Compare quotes with the source page |
+| web-walkthrough | Use a site from start to finish in a browser and find errors |
 
 To uninstall, remove the text between the `ai-setup:start` and `ai-setup:end` markers in `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/AGENTS.md`, then delete these skill folders from `~/.claude/skills` and `~/.agents/skills`, plus `~/.ai-setup` and `~/.madf`.
 
