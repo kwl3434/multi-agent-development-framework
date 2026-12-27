@@ -52,7 +52,7 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS, Linux | `bash ./install.sh` |
 
-설치기는 파일이 바뀌지 않았는지 확인한 뒤 세 도구에 공통 지침과 스킬 10개를 넣고, MADF를 `~/.ai-setup/madf`에 복사합니다. 지침 파일에 직접 쓴 내용은 남고 `.ai-setup.bak` 백업이 생깁니다. 이름이 같은 스킬은 덮어쓰므로 직접 고친 것이 있으면 먼저 백업하세요.
+설치기는 파일이 바뀌지 않았는지 확인한 뒤 세 도구에 공통 지침과 스킬 17개를 넣고, MADF를 `~/.ai-setup/madf`에 복사합니다. 지침 파일에 직접 쓴 내용은 남고 `.ai-setup.bak` 백업이 생깁니다. 이름이 같은 스킬은 덮어쓰므로 직접 고친 것이 있으면 먼저 백업하세요.
 
 엔진만 쓰려면 받은 폴더에서 `pip install .`을 실행하고 `madf` 명령을 쓰면 됩니다. pip 없이 쓸 때는 아래의 `madf`를 `python ~/.ai-setup/madf`로 바꾸세요.
 
@@ -171,10 +171,17 @@ madf skills audit
 | 이름 | 용도 |
 |---|---|
 | agy-design | 디자인을 Antigravity에 맡기고 검사 |
+| android-emulator | 가상 휴대폰에서 앱을 눌러 보고 화면 모으기 |
+| android-test-release | 안드로이드 테스트판 빌드, 속 검사, 서명 폴더 |
+| app-i18n | 여러 언어 넣기와 번역 빠짐 찾기 |
+| character-art | 같은 그림체로 캐릭터 동작 그림 그리고 자르기 |
 | data-license | 자료 이용 조건 조사 |
 | design-review | 모바일과 PC 화면 검토 |
 | feedback-apply | 리뷰 분류와 수정 확인 |
+| game-balance | 봇으로 난이도와 수치 맞추기 |
+| game-music | 배경음악 작곡과 반복 이음새 검사 |
 | madf | 개발 일을 받으면 여러 AI에게 나눠 맡기고 검토 (`/madf`로도 부름) |
+| play-store-launch | 구글플레이 첫 출시 준비 |
 | project-handoff | 작업 인수인계 |
 | safe-deploy | 배포 전 검사와 실제 페이지 비교 |
 | simulation-test | 충돌과 대기 시간 검증 |
