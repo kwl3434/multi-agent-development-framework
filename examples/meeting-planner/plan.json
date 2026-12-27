@@ -1,4 +1,4 @@
-{"version":1,"goal":"Build the meeting planner described in SPEC.md","context":"SPEC.md in the project folder is the source of truth. Read it first.",
+{"version":1,"goal":"Build the meeting planner described in SPEC.md","context":"SPEC.md in the project folder is the source of truth. Read it first. Reviewers check every case from the risks task with real values and, if one is wrong, reject with its input and expected result.",
 "tasks":[
 {"id":"risks","type":"review","agent":"claude","prompt":"Read SPEC.md. List the date and time cases that implementations usually get wrong, each with one concrete example (zone, date, expected result) that a test can check. At most 12."},
 {"id":"look","type":"design","agent":"antigravity","prompt":"Read SPEC.md. Propose the page's visual design in at most 25 lines: layout for desktop and 375 px, exact colours with contrast in mind, type sizes, how night, awake and common hours differ without colour, and how a column is chosen. It should look like a crafted product, not a template."},

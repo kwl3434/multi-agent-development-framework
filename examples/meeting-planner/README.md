@@ -1,22 +1,31 @@
 # A real run: meeting planner
 
-Three real agents built the page in [`result`](result) from [`start/SPEC.md`](start/SPEC.md) and [`plan.json`](plan.json) on 17 December 2026. Nobody edited the code by hand. Windows 11, MADF 0.1.0, one run.
+Three real agents built the page in [`result`](result) from [`start/SPEC.md`](start/SPEC.md) and [`plan.json`](plan.json) on 27 December 2026. Nobody edited the code by hand. Windows 11, MADF 0.1.0, one run.
 
 | Time | What happened |
 |---|---|
-| 0:00 | Claude Code lists date and time traps while Antigravity starts on the design. Antigravity is refused a file, so Claude Code takes over. |
-| 0:49 | Claude Code writes the tests, before any code exists. |
-| 2:34 | Codex writes `src/time.js`. The tests pass and Claude Code approves it. |
-| 3:47 | Antigravity starts the page and uses up its plan limit. Claude Code takes over. |
-| 13:37 | All tests pass. **Codex rejects the page:** the common hours are wrong when a city is a quarter hour off, and two different 01:00 columns look the same when the clocks go back. |
-| 15:38 | All tests pass. **Codex rejects it again:** with Kathmandu, London and San Francisco the only common time is 21:45, and nobody can select it. |
-| 17:16 | Codex approves. |
+| 0:00 | Antigravity proposes the design. At the same time Claude Code lists 12 date and time cases that are easy to get wrong. |
+| 1:17 | Claude Code writes the tests, before any code exists. |
+| 3:56 | Codex writes `src/time.js`. All 39 tests pass, and Claude Code approves it at 6:06. |
+| 6:06 | Antigravity builds the page from its own design. |
+| 12:11 | All tests pass. Claude Code starts its review. |
+| 14:37 | **Claude Code rejects the page:** pressing Ctrl+C after choosing a time copies nothing and changes the chosen time from 07:30 to 07:00. It also lists four smaller problems, such as cut-off city names. |
+| 18:12 | Antigravity has fixed them. All tests pass again. |
+| 20:07 | Claude Code approves. |
 
-Usage: Claude Code 7 calls and $2.59 as reported by the CLI, Codex 4 calls, Antigravity 4 failed calls. Codex and Antigravity do not report a cost.
+| Agent | Calls | Tokens | Cost |
+|---|---|---|---|
+| Claude Code | 5 | 403,276 | $2.57 as reported by the CLI |
+| Antigravity | 3 | 509,923 | not reported |
+| Codex | 1 | 214,096 | not reported |
 
-Afterwards we opened the result in Chrome at desktop and phone width, and checked the 21:45 case, copying, the arrow keys and a daylight saving date.
+More than half of the tokens (637,174) are cache reads.
 
-What this does not show: one run proves little. In a second run all three agents finished their work, but the reviewer missed the 21:45 problem. See the [comparison with one agent](COMPARISON.md). Antigravity finished nothing in this first run. MADF also retried twice after the plan limit, which it no longer does.
+Afterwards we compared 3,000 time calculations with Python's own time zone data, and all were right. We also used the page in Chrome at desktop and phone width: adding and removing cities, changing the home city, copying, the arrow keys, Ctrl+C and a day when the clocks go back.
+
+**What the review missed.** The page uses half-hour columns. For Kathmandu, London and San Francisco on 17 December the only common time is 21:45 to 22:00 in Kathmandu, and the page says there is none. With London and Kathmandu it marks everyone as awake until 16:30, although Kathmandu reaches 22:00 at 16:15. The page also has no icon.
+
+One run proves little, and other runs will differ. An earlier run of this plan did find the 21:45 problem. How this compares with a single agent is in [COMPARISON.md](COMPARISON.md).
 
 ## Open the result
 
@@ -31,5 +40,5 @@ Then open http://127.0.0.1:8000.
 This uses your own plans and takes a while. Copy `start` to a new folder, make it a Git repository, and run the plan there.
 
 ```sh
-madf run plan.json --workspace ../my-planner --approve write,run --max-cost 5
+madf run plan.json --workspace ../my-planner --approve write,run --max-cost 5 --max-tokens 3000000
 ```
