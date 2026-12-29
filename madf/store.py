@@ -61,6 +61,11 @@ class Store:
                  (rid, tid, role, kind, agent, started, r.seconds, r.error, redact(r.detail[-2000:]), r.input_tokens,
                   r.cached_tokens, r.output_tokens, r.cost, r.cost_source))
 
+    def note(self, rid, tid, text):
+        """Say why a finished answer was not accepted. The call itself succeeded, so `error` stays empty."""
+        self._do("UPDATE attempts SET detail=? WHERE n=(SELECT MAX(n) FROM attempts WHERE run=? AND task=? AND role='work')",
+                 (redact(text), rid, tid))
+
     def run(self, rid):
         rows = self._do("SELECT * FROM runs WHERE id=?", (rid,))
         return rows[0] if rows else None

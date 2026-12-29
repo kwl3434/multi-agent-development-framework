@@ -17,7 +17,8 @@ The same meeting planner was built 18 times in different ways. Only the first ru
 - **Before you start:** say in one line which way you chose and roughly what it costs.
 - **Available AIs:** check with `python "$HOME/.ai-setup/madf" doctor`. On macOS and Linux use `python3`. If a sign-in is needed, ask the user.
 - **What is sent:** everything you hand over goes to that AI's provider. Leave out secrets and personal data.
-- **Antigravity's limit:** it cannot run commands. Do not make it lead or give the final review.
+- **Antigravity's limit:** it cannot run commands. Do not make it lead or give the final review. It is also left out of cross-reviews.
+- **A Git repository is needed:** outside one, MADF refuses to edit files. Check before you start. If there is none, ask whether you may run `git init`, or do the work yourself.
 
 For one AI:
 
@@ -43,17 +44,19 @@ Write the plan to a file such as `tools/plan.json`. Without a screen, drop `look
 "tasks":[
 {"id":"risks","type":"review","agent":"claude","prompt":"List up to 12 cases that implementations usually get wrong, each with an input and the expected result."},
 {"id":"look","type":"design","agent":"antigravity","prompt":"Propose the desktop and phone design in at most 25 lines. It should not look like a template."},
-{"id":"tests","type":"test","agent":"claude","depends_on":["risks"],"access":"write","files":["test/*"],"prompt":"Write tests covering every case from risks. Work out expected values from the rules. Do not create implementation files.","expect":{"files":["test/main.test.js"]}},
+{"id":"tests","type":"test","agent":"claude","depends_on":["risks"],"access":"write","files":["test/*"],"prompt":"Write tests covering every case from risks. Work out expected values from the rules. Do not create implementation files.","expect":{"files":["test/main.test.js"]},"timeout":1800},
 {"id":"build","type":"implement","agent":"codex","depends_on":["tests"],"access":"write","files":["src/*"],"prompt":"Build what was asked. If a test contradicts the spec, report it instead of bending the code.","verify":[["npm","test"]],"review":true,"retries":2},
 {"id":"page","type":"design","agent":"antigravity","depends_on":["look","build"],"access":"write","files":["index.html","style.css","src/app.js"],"prompt":"Build the screen from the proposed design. Do not change the logic code.","verify":[["npm","test"]],"review":true,"retries":2}
 ]}
 ```
 
 - **File names and check commands:** change them to fit the project. The AI that writes the tests and the AI that builds must differ.
-- **Run it:** first check the agents and permissions with `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run`. Then run `run tools/plan.json --approve write,run --max-tokens 3000000` in the background. Start from the top folder of the Git repository after looking at `git status`, and do not edit the same files meanwhile.
+- **Time limit:** the default is 15 minutes. Give slow tasks, such as writing tests, `"timeout":1800` as in the example.
+- **Build leftovers:** if a build or test puts files in a folder such as `.cache`, add `"scratch":[".cache/*"]` (`--scratch` for `ask`). Without it the task stops as an edit outside the allowed files. Only files that Git ignores are accepted.
+- **Run it:** first check the agents and permissions with `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run`. Then run `run tools/plan.json --approve write,run --max-tokens 3000000` in the background. The limit counts new tokens, without cache reads. Start from the top folder of the Git repository after looking at `git status`, and do not edit the same files meanwhile.
 - **Approval:** add `--approve` only for changes the user asked for.
-- **If it stops:** use `status RUN_ID` to see completed steps. Check that the previous run has ended and inspect local changes. Check the provider for quota resets and use `doctor` to find available alternatives.
-- **Resume safely:** `resume RUN_ID --dry-run` previews the entire plan and its permissions. Recheck approvals and budget limits before using `resume RUN_ID`. Only unfinished tasks run again. An interrupted task may already have changed files.
+- **If it stops:** use `status RUN_ID --output` to see completed steps and why work was rejected or failed. Check that the previous run has ended and inspect local changes. Check the provider for quota resets and use `doctor` to find available alternatives.
+- **Resume safely:** `resume RUN_ID --dry-run` previews the entire plan and its permissions. Recheck approvals and budget limits before using `resume RUN_ID`. Only unfinished tasks run again. Work that only lacked a review is not redone, just checked and reviewed. An interrupted task may already have changed files.
 
 ## 3. Check it yourself
 

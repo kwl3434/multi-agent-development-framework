@@ -3,6 +3,7 @@
   "none": "no installed agent",
   "after": "after: {tasks}",
   "may_change": "may change: {files}",
+  "may_leave": "may leave ignored build files in {files}",
   "will_run": "check command: {command}",
   "will_review": "another agent reviews the result",
   "access_read": "read only",
@@ -77,5 +78,5 @@
   "err_expect_failed": "expected result missing",
   "err_verify_failed": "check command failed",
   "err_review_rejected": "rejected in review",
-  "err_review_unavailable": "no second agent could review"
+  "err_review_unavailable": "no second agent could review; the work is kept and resume runs only the review"
 }

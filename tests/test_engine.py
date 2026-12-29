@@ -204,16 +204,103 @@ class EngineTest(Base):
         self.assertEqual((self.row()["agent"], self.row()["reviewer"]), ("codex", "claude"))
 
     def test_review_never_passes_silently(self):
-        for n in ("claude", "antigravity"):
-            self.steps(n, {"text": "looks good to me"})
+        self.steps("claude", {"text": "looks good to me"})
         self.assertEqual(self.go({"review": True}), {"t0": "failed"})
         self.assertIn("review_unavailable", self.row()["error"])
         self.config["agents"]["claude"]["enabled"] = self.config["agents"]["antigravity"]["enabled"] = False
         self.assertEqual(self.go({"review": True}), {"t0": "failed"})
 
+    def test_antigravity_reviews_only_when_asked(self):
+        self.config["agents"]["claude"]["enabled"] = False
+        self.assertEqual(self.go({"review": True}), {"t0": "failed"})
+        self.assertEqual([x["name"] for x in self.log()], ["codex"])
+        self.config["routes"] = {"review": ["antigravity"]}
+        self.assertEqual(self.go({"review": True}), {"t0": "done"})
+        self.assertEqual(self.row()["reviewer"], "antigravity")
+
+    def resume(self, **kw):
+        saved = plan.load(json.loads(self.store.run(self.rid)["plan"]))
+        return self.engine(**kw).run(saved, ("write", "run"), resume=self.rid)[1]
+
+    def test_resume_reviews_finished_work_without_redoing_it(self):
+        task = {"access": "write", "files": ["a.txt"], "review": True}
+        self.steps("codex", {"write": {"a.txt": "1"}, "text": "MY-REPORT"})
+        self.steps("claude", *[{"fail": "You've hit your 5-hour limit"}] * 2)
+        self.assertEqual(self.go(task, {"depends_on": ["t0"]}), {"t0": "failed", "t1": "skipped"})
+        self.assertEqual(self.resume(), {"t0": "failed", "t1": "skipped"})  # still no reviewer: the work is kept again
+        self.assertEqual(self.resume(), {"t0": "done", "t1": "done"})
+        log = self.log()
+        self.assertEqual([x["name"] for x in log], ["codex", "claude", "claude", "claude", "codex"])
+        self.assertIn("MY-REPORT", log[3]["prompt"])
+        self.assertIn("a.txt", log[3]["prompt"])
+        self.assertIn("MY-REPORT", log[4]["prompt"])
+        row = self.row()
+        self.assertEqual((row["agent"], row["reviewer"], row["changed"], row["error"]), ("codex", "claude", "a.txt", ""))
+
+    def test_resumed_review_can_still_reject(self):
+        self.steps("codex", {"write": {"a.txt": "1"}}, {"write": {"b.txt": "1"}})
+        self.steps("claude", {"fail": "You've hit your 5-hour limit"}, {"text": '{"verdict": "reject", "issues": ["MISSING-CASE"]}'})
+        self.go({"access": "write", "files": ["*.txt"], "review": True})
+        self.assertEqual(self.resume(), {"t0": "done"})
+        log = self.log()
+        self.assertEqual([x["name"] for x in log], ["codex", "claude", "claude", "codex", "claude"])
+        self.assertIn("MISSING-CASE", log[3]["prompt"])
+        self.assertEqual(self.row()["changed"], "a.txt\nb.txt")
+
+    def test_resumed_work_is_checked_again(self):
+        """The user may have edited the files while the run was stopped."""
+        self.steps("codex", {"write": {"v.txt": "good"}}, {"write": {"v.txt": "good"}})
+        self.steps("claude", {"fail": "You've hit your 5-hour limit"})
+        check = [PY, "-c", "import sys; s=open('v.txt').read(); print('SAW', s); sys.exit(s != 'good')"]
+        self.go({"access": "write", "files": ["v.txt"], "verify": [check], "review": True})
+        (self.ws / "v.txt").write_text("broken", encoding="utf-8")
+        self.assertEqual(self.resume(), {"t0": "done"})
+        self.assertEqual([x["name"] for x in self.log()], ["codex", "claude", "codex", "claude"])
+        self.assertIn("SAW broken", self.log()[2]["prompt"])
+
+    def test_rejected_work_is_not_kept(self):
+        self.steps("claude", {"text": '{"verdict": "reject", "issues": ["no"]}'})
+        self.assertEqual(self.go({"review": True, "retries": 0, "fallback": False}), {"t0": "failed"})
+        self.assertEqual(self.row()["output"], "")
+        self.assertEqual(self.resume(), {"t0": "done"})
+        self.assertEqual([x["name"] for x in self.log()], ["codex", "claude", "codex", "claude"])
+
+    def test_scratch_folder(self):
+        (self.ws / ".gitignore").write_text(".cache/\n.env\n", encoding="utf-8")
+        task = {"access": "write", "files": ["src/*"], "scratch": [".cache/*", "tmp/*"]}
+        self.steps("codex", {"write": {"src/a.txt": "1", ".cache/deep/x.exe": "1"}})
+        self.assertEqual(self.go(task), {"t0": "done"})
+        self.assertEqual(self.row()["changed"], "src/a.txt")
+        for path in (".env", "tmp/not-ignored.txt", ".git/hooks/pre-commit"):
+            with self.subTest(path=path):
+                self.steps("codex", {"write": {path: "x"}})
+                self.assertEqual(self.go(task), {"t0": "failed"})
+                self.assertIn(path, self.row()["error"])
+
+    def test_check_command_leftovers_are_not_blamed_on_the_agent(self):
+        check = [PY, "-c", "import sys; open('out.log','a').write('x'); sys.exit(open('v.txt').read() != 'good')"]
+        task = {"access": "write", "files": ["v.txt"], "verify": [check]}
+        self.steps("codex", {"write": {"v.txt": "bad"}}, {"write": {"v.txt": "good"}})
+        self.assertEqual(self.go(task), {"t0": "done"})
+        self.steps("codex", {"write": {"v.txt": "bad"}}, {"write": {"v.txt": "good", "out.log": "agent wrote this"}})
+        self.assertEqual(self.go(task), {"t0": "failed"})
+        self.assertIn("scope", self.row()["error"])
+
+    def test_reason_for_a_retry_is_recorded(self):
+        self.steps("codex", {"text": "no"}, {"text": "WANTED"})
+        self.steps("claude", {"text": '{"verdict": "reject", "issues": ["MISSING-CASE"]}'})
+        self.go({"expect": {"contains": ["WANTED"]}})
+        self.assertIn("expect_failed", self.store.attempts(self.rid)[0]["detail"])
+        self.go({"review": True})
+        first = self.store.attempts(self.rid)[0]
+        self.assertIn("MISSING-CASE", first["detail"])
+        self.assertEqual(first["error"], "")  # still counted as a successful call
+
     def test_budget(self):
-        self.assertEqual(self.go({}, {"depends_on": ["t0"]}, engine=self.engine(max_tokens=50)), {"t0": "done", "t1": "failed"})
+        self.assertEqual(self.go({}, {"depends_on": ["t0"]}, engine=self.engine(max_tokens=40)), {"t0": "done", "t1": "failed"})
         self.assertIn("budget", self.row("t1")["error"])
+        # 100 in, 60 of them cached, 5 out: 45 new tokens per call. Cache reads do not count.
+        self.assertEqual(self.go({}, {"depends_on": ["t0"]}, engine=self.engine(max_tokens=46)), {"t0": "done", "t1": "done"})
         self.go({"agent": "claude"}, engine=self.engine(max_cost=0.5))
         self.assertIn("--max-budget-usd", self.log()[-1]["args"])
 
