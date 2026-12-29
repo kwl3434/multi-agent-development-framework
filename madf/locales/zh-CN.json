@@ -3,6 +3,7 @@
   "none": "没有已安装的代理",
   "after": "需先完成：{tasks}",
   "may_change": "允许修改：{files}",
+  "may_leave": "可以留下构建临时文件的位置(Git 忽略): {files}",
   "will_run": "检查命令：{command}",
   "will_review": "由另一个代理审查结果",
   "access_read": "只读",
@@ -77,5 +78,5 @@
   "err_expect_failed": "缺少预期结果",
   "err_verify_failed": "检查命令失败",
   "err_review_rejected": "审查未通过",
-  "err_review_unavailable": "没有其他代理可以审查"
+  "err_review_unavailable": "没有其他代理可以审查。工作已保留,恢复运行时只做审查"
 }

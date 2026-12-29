@@ -134,6 +134,17 @@ class SecurityTest(unittest.TestCase):
         self.assertEqual(security.required_approvals(write + check), {"write", "run"})
 
 
+class ScratchTest(unittest.TestCase):
+    def test_only_named_folders(self):
+        row = {"id": "a", "prompt": "p", "access": "write"}
+        self.assertEqual(plan.load({"tasks": [{**row, "scratch": [".cache/*", "build/out/*"]}]}).tasks[0].scratch, [".cache/*", "build/out/*"])
+        for bad in ("*", "*/x", ".env", ".git/*", ".GIT/hooks/*", "../x/*", "/tmp/*", "C:/x/*", "./.env", "[.]env/x", "?env/*"):
+            with self.subTest(bad=bad), self.assertRaises(plan.PlanError):
+                plan.load({"tasks": [{**row, "scratch": [bad]}]})
+        with self.assertRaises(plan.PlanError):
+            plan.load({"tasks": [{"id": "a", "prompt": "p", "scratch": [".cache/*"]}]})
+
+
 class AdapterTest(unittest.TestCase):
     def test_commands_stay_inside_their_limits(self):
         for cls in agents.AGENTS.values():
@@ -153,7 +164,7 @@ class AdapterTest(unittest.TestCase):
             self.assertEqual(agents.classify(text), kind)
 
     def test_claude_limit_in_result(self):
-        for period in ("", "daily ", "weekly ", "monthly "):
+        for period in ("", "daily ", "weekly ", "monthly ", "5-hour "):
             message = "You've hit your " + period + "limit"
             for failed in (True, False):
                 with self.subTest(period=period, failed=failed):

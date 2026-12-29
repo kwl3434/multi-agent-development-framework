@@ -3,6 +3,7 @@
   "none": "설치된 에이전트 없음",
   "after": "먼저 끝나야 할 작업: {tasks}",
   "may_change": "바꿀 수 있는 파일: {files}",
+  "may_leave": "빌드 임시 파일이 남아도 되는 곳(Git 제외): {files}",
   "will_run": "검사 명령: {command}",
   "will_review": "다른 에이전트가 결과를 검토합니다",
   "access_read": "읽기만",
@@ -77,5 +78,5 @@
   "err_expect_failed": "기대한 결과가 없음",
   "err_verify_failed": "검사 명령 실패",
   "err_review_rejected": "검토에서 반려됨",
-  "err_review_unavailable": "검토할 다른 에이전트가 없음"
+  "err_review_unavailable": "검토할 다른 에이전트가 없음. 작업은 보관했고, 이어 하면 검토만 다시 함"
 }

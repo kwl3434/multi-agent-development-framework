@@ -19,6 +19,8 @@ from .plan import Task, candidates, extract_json
 SWITCH = {"missing", "auth", "quota", "permission", "prompt_too_long"}   # another try with the same agent cannot help
 DOWN = {"missing", "auth", "quota", "rate_limit"}                        # do not use this agent again in this run
 FATAL = {"scope", "secret", "cancelled", "budget", "review_unavailable", "unsafe"}  # a person has to look
+UNREVIEWED = {"review_unavailable", "budget", "cancelled"}               # the work is finished, only the review is missing
+NOT_REVIEWERS = {"antigravity"}  # cannot run commands and used the most tokens per review; `routes.review` can bring it back
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".madf"}
 CONTEXT_LIMIT = 12_000
 DIFF_LIMIT = 8_000
@@ -71,6 +73,7 @@ class Engine:
         self.lock = threading.RLock()
         self.down, self.login = set(), {}
         self.cost, self.tokens = 0.0, 0
+        self.unreviewed = {}  # task id: (agent, answer, changed files) of finished work that waits for a review
 
     # ---- scheduling ----
     def run(self, plan, approved=(), resume=None):
@@ -91,6 +94,8 @@ class Engine:
         saved = self.store.tasks(rid)
         self.outputs = {t: r["output"] for t, r in saved.items() if r["status"] == "done"}
         status = {t.id: "done" if t.id in self.outputs else "pending" for t in plan.tasks}
+        self.unreviewed = {t.id: (r["agent"], r["output"], (r["changed"] or "").splitlines()) for t in plan.tasks
+                           for r in [saved.get(t.id)] if r and t.review and r["status"] != "done" and r["output"] and r["agent"]}
         running = {}
         with ThreadPoolExecutor(self.jobs) as pool:
             try:
@@ -127,17 +132,24 @@ class Engine:
             if len(running) >= self.jobs or writer_active or (t.access == "write" and running):
                 return
             status[t.id] = "running"
-            self.store.set_task(self.rid, t.id, "running")
+            self._set_unfinished(t, "running")
             running[pool.submit(self._task, t)] = t
 
     # ---- one task ----
+    def _set_unfinished(self, t, state, agent="", error=""):
+        """Keep work that waits for a review, so that resume does not pay for it twice."""
+        author, text, changed = self.unreviewed.get(t.id, (agent, "", []))
+        self.store.set_task(self.rid, t.id, state, author, text, error, "\n".join(changed))
+
     def _task(self, t):
         try:
             kind, detail, agent = self._attempts(t)
         except Exception as e:  # a bug in one task must not leave the others without a recorded state
             kind, detail, agent = "unsafe" if isinstance(e, security.SecurityError) else "internal", repr(e), ""
         if kind:
-            self.store.set_task(self.rid, t.id, "failed", agent, error=kind + ": " + detail)
+            if kind not in UNREVIEWED:
+                self.unreviewed.pop(t.id, None)
+            self._set_unfinished(t, "failed", agent, kind + ": " + detail)
             self.on_event("failed", task=t.id, error=kind, detail=security.redact(clip(detail, 600)))
             return "failed"
         return "done"
@@ -153,7 +165,15 @@ class Engine:
 
     def _attempts(self, t):
         before = snapshot(self.workspace) if t.access == "write" else None  # one baseline for all tries
-        last, feedback, tried = ("unavailable", "no installed and signed-in agent for this task", ""), "", False
+        scope = dict(before or {})  # the same, but it moves on when a check command leaves files behind
+        last, feedback, tried, earlier = ("unavailable", "no installed and signed-in agent for this task", ""), "", False, []
+        if t.id in self.unreviewed:  # resumed: check and review what is there before doing it again
+            name, text, earlier = self.unreviewed[t.id]
+            kind, detail = self._accept(t, name, text, before, scope, earlier)
+            if not kind or kind in FATAL:
+                return kind, detail, name
+            self.store.note(self.rid, t.id, kind + ": " + clip(detail, 2000))
+            feedback = detail
         for name in candidates(t, self.config.get("routes")):
             if not self._usable(name):
                 continue
@@ -166,10 +186,12 @@ class Engine:
                 if self.stop.is_set():
                     return "cancelled", "", name
                 self.on_event("started", task=t.id, agent=name, attempt=n + 1, type=t.routed_type())
-                kind, detail = self._attempt(t, name, feedback, before)
+                kind, detail = self._attempt(t, name, feedback, before, scope, earlier)
                 if not kind:
                     return "", "", name
                 last = (kind, detail, name)
+                if kind in ("scope", "verify_failed", "expect_failed", "review_rejected"):
+                    self.store.note(self.rid, t.id, kind + ": " + clip(detail, 2000))
                 if kind in FATAL:
                     return last
                 fixable = kind in ("verify_failed", "expect_failed", "review_rejected")
@@ -183,38 +205,69 @@ class Engine:
                     self.down.add(name)
         return last
 
-    def _attempt(self, t, name, feedback, before):
+    def _attempt(self, t, name, feedback, before, scope, earlier):
         prompt = self._prompt(t, feedback)
         if security.has_secret(prompt):
             return "secret", "the assembled prompt contains something that looks like a secret"
         r = self._call(t, "work", name, prompt, t.access, t.timeout)
-        changed = []
         if before is not None:
-            changed = changes(before, snapshot(self.workspace))
-            outside = [p for p in changed if p.startswith(".git/") or (t.files and not any(fnmatchcase(p, g) for g in t.files))]
+            outside = [p for p in self._changed(t, scope) if p.startswith(".git/") or (t.files and not any(fnmatchcase(p, g) for g in t.files))]
             if outside:
                 return "scope", "changed outside the allowed files: " + ", ".join(outside[:20])
         if not r.ok:
             return r.error, r.detail
-        problem = self._expect(t, r.text)
+        return self._accept(t, name, r.text, before, scope, earlier, r.seconds)
+
+    def _accept(self, t, name, text, before, scope, earlier, seconds=0.0):
+        """Run the checks and the review on finished work. The task is done when both pass."""
+        problem = self._expect(t, text)
         if problem:
+            self.unreviewed.pop(t.id, None)
             return "expect_failed", problem
-        for cmd in t.verify:
-            problem = self._verify(cmd, t.timeout)
+        if t.verify:
+            start = snapshot(self.workspace) if before is not None else {}
+            for cmd in t.verify:
+                problem = self._verify(cmd, t.timeout)
+                if problem:
+                    break
+            if before is not None:  # what a check command leaves behind is not the agent's edit
+                end = snapshot(self.workspace)
+                for p in changes(start, end):
+                    if p in end and not p.startswith(".git/"):
+                        scope[p] = end[p]
+                    elif not p.startswith(".git/"):
+                        scope.pop(p, None)
             if problem:
+                self.unreviewed.pop(t.id, None)
                 return "verify_failed", problem
-        if before is not None and t.verify:
-            changed = changes(before, snapshot(self.workspace))
+        changed = sorted({*earlier, *self._changed(t, before)}) if before is not None else []
         reviewer = ""
         if t.review:
-            kind, detail, reviewer = self._review(t, name, r.text, changed)
+            self.unreviewed[t.id] = (name, text, changed)
+            self._set_unfinished(t, "running")
+            kind, detail, reviewer = self._review(t, name, text, changed)
             if kind:
+                if kind not in UNREVIEWED:
+                    self.unreviewed.pop(t.id, None)
+                    self._set_unfinished(t, "running")
                 return kind, detail
+            self.unreviewed.pop(t.id, None)
         with self.lock:
-            self.outputs[t.id] = security.redact(r.text)
-        self.store.set_task(self.rid, t.id, "done", name, r.text, changed="\n".join(changed), reviewer=reviewer)
-        self.on_event("done", task=t.id, agent=name, reviewer=reviewer, seconds=r.seconds, changed=changed)
+            self.outputs[t.id] = security.redact(text)
+        self.store.set_task(self.rid, t.id, "done", name, text, changed="\n".join(changed), reviewer=reviewer)
+        self.on_event("done", task=t.id, agent=name, reviewer=reviewer, seconds=seconds, changed=changed)
         return "", ""
+
+    def _changed(self, t, before):
+        """Changed files, without build leftovers: files in a `scratch` folder that Git ignores."""
+        found = changes(before, snapshot(self.workspace))
+        left = [p for p in found if not p.startswith(".git/") and any(fnmatchcase(p, g) for g in t.scratch)]
+        if not left:
+            return found
+        r = subprocess.run(["git", "-C", str(self.workspace), "check-ignore", "-z", "--stdin"], input="\0".join(left) + "\0",
+                           capture_output=True, encoding="utf-8", errors="replace", env=security.child_env())
+        ignored = set(r.stdout.split("\0")) if r.returncode == 0 else set()
+        return [p for p in found if p not in ignored]
 
     def _call(self, t, role, name, prompt, access, timeout):
         budget = None
@@ -234,7 +287,7 @@ class Engine:
                 self.on_event("read_changed", task=t.id, agent=name, changed=moved)
         with self.lock:
             self.cost += r.cost or 0
-            self.tokens += r.input_tokens + r.output_tokens
+            self.tokens += max(0, r.input_tokens - r.cached_tokens) + r.output_tokens  # cache reads would use up any limit
         self.store.add_attempt(self.rid, t.id, role, "review" if role == "review" else t.routed_type(), name, started, r)
         return r
 
@@ -312,8 +365,9 @@ class Engine:
         if security.has_secret(prompt):
             return "secret", "the review prompt contains something that looks like a secret", ""
         why = "no second agent is installed and signed in"
-        for name in candidates(base, self.config.get("routes")):
-            if name == author or not self._usable(name):
+        routes = self.config.get("routes") or {}
+        for name in candidates(base, routes):
+            if name == author or (name in NOT_REVIEWERS and "review" not in routes) or not self._usable(name):
                 continue
             self.on_event("review", task=t.id, agent=name)
             r = self._call(t, "review", name, prompt, "read", t.timeout)

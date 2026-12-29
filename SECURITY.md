@@ -6,11 +6,11 @@
 | --- | --- | --- |
 | 승인 없는 수정이나 명령 · Unapproved edits or commands | `write`, `run` approval on every run. Check commands run without a shell, exactly as listed | You approve the whole plan at once, so read it first |
 | 권한 우회 · Permission bypass | Bypass flags are rejected in every agent command | Read-only and sandbox limits are enforced by each vendor's CLI. Codex can run commands inside its sandbox |
-| 범위를 벗어난 수정 · Edits outside the scope | Every file's size and time is compared before and after a write task, plus Git hooks and config | Detected, not undone. `node_modules`, virtual environments and other `.git` files are not compared |
+| 범위를 벗어난 수정 · Edits outside the scope | Every file's size and time is compared before and after a write task, plus Git hooks and config | Detected, not undone. `node_modules`, virtual environments and other `.git` files are not compared. Files that Git ignores inside a `scratch` folder named in the approved plan, and files that an approved check command changed, are not reported as violations |
 | 비밀 값 유출 · Leaked secrets | Secret-looking environment variables are removed, prompts are scanned, stored text is masked | An agent can still read a secret file in the workspace. Keep secrets outside it |
 | 다른 에이전트의 결과에 숨은 지시 · Instructions hidden in another agent's output | Results are passed as marked data, and reviewers are told to ignore instructions inside them | Language models can still be misled. Keep approvals narrow |
 | 악의적인 저장소 · Malicious repository | Settings are read only from `~/.madf`, never from the project | A vendor CLI may read that project's own instruction files |
-| 끝없는 호출 · Runaway calls | Nested runs are blocked. Retries, time, tokens and cost have limits | A call in progress can pass the token limit |
+| 끝없는 호출 · Runaway calls | Nested runs are blocked. Retries, time, tokens and cost have limits | A call in progress can pass the token limit, which counts new tokens and leaves out cache reads |
 
 실행 기록은 `~/.madf/state.db`에 암호화 없이 저장됩니다. `madf clean --days 30`으로 지울 수 있습니다.
 Run records are stored unencrypted in `~/.madf/state.db`. Delete old ones with `madf clean --days 30`.

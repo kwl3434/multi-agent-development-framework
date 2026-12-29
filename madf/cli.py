@@ -97,6 +97,8 @@ class App:
                 print("    " + t("after", tasks=", ".join(task.depends_on)))
             if task.files:
                 print("    " + t("may_change", files=", ".join(task.files)))
+            if task.scratch:
+                print("    " + t("may_leave", files=", ".join(task.scratch)))
             for cmd in task.verify:
                 print("    " + t("will_run", command=" ".join(cmd)))
             if task.review:
@@ -200,7 +202,7 @@ class App:
             raise plans.PlanError("ask: give a prompt or --file")
         prompt = a.prompt or Path(a.file).read_text(encoding="utf-8-sig")
         task = {"id": "task", "prompt": prompt, "verify": [shlex.split(c) for c in a.verify or []], "type": a.type, "agent": a.agent or "", "review": a.review,
-                "access": "write" if a.write else "read", "files": a.files or [], "fallback": not a.no_fallback}
+                "access": "write" if a.write else "read", "files": a.files or [], "scratch": a.scratch or [], "fallback": not a.no_fallback}
         return self.execute(plans.load({"tasks": [task]}), a.workspace)
 
     def plan(self):
@@ -253,6 +255,10 @@ class App:
             print("- %s: %s %s%s" % (r["id"], t("st_" + r["status"]), r["agent"], " / " + r["reviewer"] if r["reviewer"] else ""))
             if r["error"]:
                 print("    " + r["error"][:500].replace("\n", "\n    "))
+            if self.args.output:
+                for x in store.attempts(self.args.run):
+                    if x["task"] == r["id"] and x["detail"]:
+                        print("    [%s, %s] %s" % (x["agent"], x["role"], x["detail"][:1000].replace("\n", "\n    ")))
             if self.args.output and r["output"]:
                 print(r["output"])
         self.print_stats(store.stats(run=self.args.run))
@@ -287,7 +293,7 @@ def parser():
 
     def limits(c, approve=True):
         c.add_argument("--max-cost", type=float, help="USD; stops starting new work once reached")
-        c.add_argument("--max-tokens", type=int)
+        c.add_argument("--max-tokens", type=int, help="new tokens, without cache reads; stops starting new work once reached")
         c.add_argument("--json", action="store_true", help="machine readable result on stdout")
         c.add_argument("--jobs", type=int, help="parallel agents, 1 to 8")
         if approve:
@@ -309,6 +315,7 @@ def parser():
     c.add_argument("--no-fallback", action="store_true")
     c.add_argument("--write", action="store_true", help="allow file edits (needs approval)")
     c.add_argument("--files", nargs="+", help="patterns the task may change")
+    c.add_argument("--scratch", nargs="+", help="Git-ignored folders for build leftovers, for example \".cache/*\"")
     c.add_argument("--verify", action="append", metavar="COMMAND", help="check command, for example \"npm test\"; repeatable (needs approval)")
     c.add_argument("--review", action="store_true", help="another agent must approve")
     c.add_argument("--workspace", default=".")

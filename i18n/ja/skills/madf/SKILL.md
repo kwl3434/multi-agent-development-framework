@@ -17,7 +17,8 @@ description: ユーザーが /madf や MADF で仕事を頼んだときに使う
 - **始める前に:** 選んだ方式とおおよその費用を 1 行で伝えます。
 - **使える AI の確認:** `python "$HOME/.ai-setup/madf" doctor` で確かめます。macOS と Linux は `python3` です。ログインが必要ならユーザーに頼みます。
 - **送られる内容:** 任せた内容はその AI の会社に送られます。秘密の値と個人情報は入れません。
-- **Antigravity の制限:** コマンドを実行できません。まとめ役や最終レビューは任せません。
+- **Antigravity の制限:** コマンドを実行できません。まとめ役や最終レビューは任せません。相互レビューの候補からも外れています。
+- **Git リポジトリが必要:** リポジトリでないフォルダーでは MADF はファイルを変更しません。始める前に確かめ、なければ `git init` をしてよいか聞くか、自分で行います。
 
 AI 1 つに任せるとき:
 
@@ -43,17 +44,19 @@ python "$HOME/.ai-setup/madf" ask --file brief.md --agent codex --write --files 
 "tasks":[
 {"id":"risks","type":"review","agent":"claude","prompt":"実装がよく間違えるケースを最大 12 個、それぞれ入力と期待する結果で書く。"},
 {"id":"look","type":"design","agent":"antigravity","prompt":"PC とスマートフォンの画面デザインを 25 行以内で提案する。ありがちなテンプレートに見えないようにする。"},
-{"id":"tests","type":"test","agent":"claude","depends_on":["risks"],"access":"write","files":["test/*"],"prompt":"risks のケースをすべて含むテストを書く。期待値は規則から自分で計算する。実装ファイルは作らない。","expect":{"files":["test/main.test.js"]}},
+{"id":"tests","type":"test","agent":"claude","depends_on":["risks"],"access":"write","files":["test/*"],"prompt":"risks のケースをすべて含むテストを書く。期待値は規則から自分で計算する。実装ファイルは作らない。","expect":{"files":["test/main.test.js"]},"timeout":1800},
 {"id":"build","type":"implement","agent":"codex","depends_on":["tests"],"access":"write","files":["src/*"],"prompt":"依頼どおり実装する。テストが仕様と食い違うときはコードを合わせず報告に書く。","verify":[["npm","test"]],"review":true,"retries":2},
 {"id":"page","type":"design","agent":"antigravity","depends_on":["look","build"],"access":"write","files":["index.html","style.css","src/app.js"],"prompt":"提案したデザインで画面を作る。計算のコードは変えない。","verify":[["npm","test"]],"review":true,"retries":2}
 ]}
 ```
 
 - **ファイル名と検査コマンド:** プロジェクトに合わせて変えます。テストを書く AI と実装する AI は別にします。
-- **実行:** まず `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run` で担当の AI と権限を確かめます。そのあと `run tools/plan.json --approve write,run --max-tokens 3000000` をバックグラウンドで実行します。`git status` を見てから Git リポジトリの一番上のフォルダーで実行し、その間は同じファイルを直しません。
+- **制限時間:** 既定は 15 分です。テスト作成のように時間のかかる作業には、例のように `"timeout":1800` を付けます。
+- **ビルドの一時ファイル:** ビルドやテストが `.cache` などのフォルダーにファイルを作るなら `"scratch":[".cache/*"]` を書きます(`ask` では `--scratch`)。書かないと許可外の変更とみなして止まります。Git が無視するファイルだけが認められます。
+- **実行:** まず `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run` で担当の AI と権限を確かめます。そのあと `run tools/plan.json --approve write,run --max-tokens 3000000` をバックグラウンドで実行します。この上限はキャッシュの読み込みを除いた新しいトークンを数えます。`git status` を見てから Git リポジトリの一番上のフォルダーで実行し、その間は同じファイルを直しません。
 - **承認:** `--approve` はユーザーがその変更を頼んだときだけ付けます。
-- **止まったとき:** `status 実行ID` で完了した作業を確認します。前の実行が終了したこととファイルの変更内容を確認します。利用枠の回復は提供元で、代わりに使える AI は `doctor` で確認します。
-- **再開:** `resume 実行ID --dry-run` で計画全体と権限を確認します。承認範囲と予算上限を見直してから `resume 実行ID` で未完了の作業だけを再実行します。中断した作業が既にファイルを変更している場合があります。
+- **止まったとき:** `status 実行ID --output` で完了した作業と、差し戻しや失敗の理由を確認します。前の実行が終了したこととファイルの変更内容を確認します。利用枠の回復は提供元で、代わりに使える AI は `doctor` で確認します。
+- **再開:** `resume 実行ID --dry-run` で計画全体と権限を確認します。承認範囲と予算上限を見直してから `resume 実行ID` で未完了の作業だけを再実行します。レビューだけができなかった作業はやり直さず、検査とレビューだけを行います。中断した作業が既にファイルを変更している場合があります。
 
 ## 3. 自分で確かめる
 

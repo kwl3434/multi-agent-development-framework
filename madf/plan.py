@@ -61,6 +61,7 @@ class Task:
     fallback: bool = True          # allow other agents after the preferred one fails
     access: str = "read"           # read or write
     files: list = field(default_factory=list)       # patterns a write task may change
+    scratch: list = field(default_factory=list)     # Git-ignored folders where build leftovers are fine
     depends_on: list = field(default_factory=list)
     verify: list = field(default_factory=list)      # commands the engine runs, as argument lists
     expect: dict = field(default_factory=dict)      # contains, json, files
@@ -120,6 +121,7 @@ def load(data):
         _need(type(t.retries) is int and 0 <= t.retries <= 5, tid + ".retries: 0 to 5")
         _need(type(t.timeout) is int and 1 <= t.timeout <= 7200, tid + ".timeout: 1 to 7200 seconds")
         _strings(t.files, tid + ".files")
+        _strings(t.scratch, tid + ".scratch")
         _strings(t.depends_on, tid + ".depends_on")
         _need(isinstance(t.verify, list), tid + ".verify: list expected")
         for cmd in t.verify:
@@ -129,9 +131,13 @@ def load(data):
         _strings(t.expect.get("contains", []), tid + ".expect.contains")
         _strings(t.expect.get("files", []), tid + ".expect.files")
         _need(isinstance(t.expect.get("json", False), bool), tid + ".expect.json: true or false")
-        for p in t.files + t.expect.get("files", []):
+        for p in t.files + t.scratch + t.expect.get("files", []):
             _need(not re.match(r"[/\\]|[A-Za-z]:", p) and ".." not in re.split(r"[/\\]", p), tid + ": path must stay in the workspace")
-        _need(t.access == "write" or not t.files, tid + ".files: only for write tasks")
+        for p in t.scratch:  # a wildcard first would also cover .env and other private files
+            top = re.split(r"[/\\]", p)
+            _need(len(top) > 1 and top[0].lower() not in ("", ".", ".git") and not re.search(r"[*?\[]", top[0]),
+                  tid + ".scratch: start with a folder name, such as .cache/*")
+        _need(t.access == "write" or not (t.files or t.scratch), tid + ".files, .scratch: only for write tasks")
         tasks.append(t)
     done = set()
     for t in tasks:

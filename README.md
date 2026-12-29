@@ -102,7 +102,7 @@ madf status RUN_ID --output
 madf stats --days 30
 ```
 
-**When a plan runs out:** an agent that has reached its usage limit is not tried again in that run, and the next agent takes over at once. If nobody is left, that task fails and the tasks that need it are skipped, but finished work is kept. Look at `madf status RUN_ID` and `git diff` first, because a stopped task may have left half-made edits. Then `madf resume RUN_ID` runs only what is unfinished.
+**When a plan runs out:** an agent that has reached its usage limit is not tried again in that run, and the next agent takes over at once. If nobody is left, that task fails and the tasks that need it are skipped, but finished work is kept. Look at `madf status RUN_ID` and `git diff` first, because a stopped task may have left half-made edits. Then `madf resume RUN_ID` runs only what is unfinished. If only the review was missing, the finished work is kept, and resume runs the checks and the review again without redoing the work. `--max-tokens` counts new tokens, without cache reads.
 
 The language follows your system. Change it with `--lang` or `MADF_LANG`: `en`, `ko`, `zh-CN`, `ja`.
 
@@ -116,10 +116,11 @@ See [examples/review-and-fix.json](examples/review-and-fix.json).
 | `type` | `research` `implement` `design` `plan` `review` `test` `docs` `general`, or `auto` to detect it from the prompt | `auto` |
 | `agent`, `fallback` | preferred agent, and whether others may take over | by type, `true` |
 | `access`, `files` | `read` or `write`, and patterns a write task may change (`*` also matches subfolders) | `read`, any file |
+| `scratch` | folders where build leftovers are fine, such as `[".cache/*"]`. Only files that Git ignores count | none |
 | `depends_on` | tasks that must finish first; their results are added to the prompt | none |
 | `verify` | check commands as argument lists, such as `[["npm", "test"]]` | none |
 | `expect` | `contains`, `json`, `files` the result must have | none |
-| `review` | a different agent must approve | `false` |
+| `review` | a different agent must approve. Antigravity is left out unless `routes.review` lists it, because it cannot run commands | `false` |
 | `retries`, `timeout` | extra tries per agent, seconds per call | `1`, `900` |
 
 Top-level `goal` and `context` are shared with every task. Read tasks run together. A write task runs alone, so each change can be traced to one task.

@@ -17,7 +17,8 @@ description: 사용자가 /madf나 MADF로 일을 시킬 때 쓴다. 지금 대�
 - **시작 전 알리기:** 고른 방식과 대략의 비용을 한 줄로 알린다.
 - **쓸 수 있는 AI 확인:** `python "$HOME/.ai-setup/madf" doctor`로 본다. macOS와 Linux는 `python3`다. 로그인이 필요하면 사용자에게 부탁한다.
 - **보내는 내용:** 맡긴 내용은 그 AI 회사로 전송된다. 비밀 값과 개인 정보는 넣지 않는다.
-- **Antigravity의 한계:** 명령을 실행하지 못한다. 총괄이나 최종 검토는 맡기지 않는다.
+- **Antigravity의 한계:** 명령을 실행하지 못한다. 총괄이나 최종 검토는 맡기지 않는다. 교차 검토 후보에서도 빠져 있다.
+- **Git 저장소가 필요하다:** 저장소가 아닌 폴더에서는 MADF가 파일 수정을 맡지 않는다. 시작 전에 확인하고, 아니면 `git init`을 해도 되는지 묻거나 직접 한다.
 
 AI 하나에 맡길 때는 이렇게 한다.
 
@@ -43,17 +44,19 @@ python "$HOME/.ai-setup/madf" ask --file 지시서.md --agent codex --write --fi
 "tasks":[
 {"id":"risks","type":"review","agent":"claude","prompt":"구현이 흔히 틀리는 경우를 최대 12개, 각각 입력과 기대 결과로 적는다."},
 {"id":"look","type":"design","agent":"antigravity","prompt":"PC와 휴대폰 화면 디자인을 25줄 이내로 제안한다. 흔한 틀처럼 보이지 않게 한다."},
-{"id":"tests","type":"test","agent":"claude","depends_on":["risks"],"access":"write","files":["test/*"],"prompt":"risks의 경우를 모두 담아 테스트를 쓴다. 기대 값은 규칙에서 직접 계산한다. 구현 파일은 만들지 않는다.","expect":{"files":["test/main.test.js"]}},
+{"id":"tests","type":"test","agent":"claude","depends_on":["risks"],"access":"write","files":["test/*"],"prompt":"risks의 경우를 모두 담아 테스트를 쓴다. 기대 값은 규칙에서 직접 계산한다. 구현 파일은 만들지 않는다.","expect":{"files":["test/main.test.js"]},"timeout":1800},
 {"id":"build","type":"implement","agent":"codex","depends_on":["tests"],"access":"write","files":["src/*"],"prompt":"요청대로 구현한다. 테스트가 명세와 어긋나면 코드를 맞추지 말고 보고에 적는다.","verify":[["npm","test"]],"review":true,"retries":2},
 {"id":"page","type":"design","agent":"antigravity","depends_on":["look","build"],"access":"write","files":["index.html","style.css","src/app.js"],"prompt":"제안한 디자인으로 화면을 만든다. 계산 코드는 바꾸지 않는다.","verify":[["npm","test"]],"review":true,"retries":2}
 ]}
 ```
 
 - **파일 이름과 검사 명령:** 프로젝트에 맞게 바꾼다. 테스트를 쓰는 AI와 구현하는 AI는 서로 달라야 한다.
-- **실행:** 먼저 `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run`으로 맡을 AI와 권한을 확인한다. 그다음 `run tools/plan.json --approve write,run --max-tokens 3000000`을 백그라운드로 돌린다. Git 저장소의 맨 위 폴더에서 `git status`를 본 뒤 실행하고, 그동안 같은 파일을 고치지 않는다.
+- **제한 시간:** 기본은 15분이다. 테스트 작성처럼 오래 걸리는 작업은 예시처럼 `"timeout":1800`을 준다.
+- **빌드 임시 파일:** 빌드나 테스트가 `.cache` 같은 폴더에 파일을 만들면 `"scratch":[".cache/*"]`를 적는다(`ask`는 `--scratch`). 적지 않으면 허용하지 않은 수정으로 보고 멈춘다. Git이 무시하는 파일만 허용된다.
+- **실행:** 먼저 `python "$HOME/.ai-setup/madf" run tools/plan.json --dry-run`으로 맡을 AI와 권한을 확인한다. 그다음 `run tools/plan.json --approve write,run --max-tokens 3000000`을 백그라운드로 돌린다. 이 제한은 캐시를 뺀 새 토큰을 센다. Git 저장소의 맨 위 폴더에서 `git status`를 본 뒤 실행하고, 그동안 같은 파일을 고치지 않는다.
 - **승인:** `--approve`는 사용자가 그 수정을 시켰을 때만 붙인다.
-- **멈췄을 때:** `status 실행ID`로 완료된 단계를 확인하고, 기존 실행이 끝났는지와 작업 폴더의 변경 사항을 확인한다. 한도가 회복됐거나 대체할 AI가 있는지 `doctor`와 해당 서비스에서 확인한다.
-- **이어 하기:** `resume 실행ID --dry-run`은 전체 계획과 권한을 보여 준다. 승인 범위와 사용량 제한을 다시 확인한 뒤 `resume 실행ID`로 미완료 단계만 다시 실행한다. 중단된 단계가 이미 파일 일부를 수정했을 수 있다.
+- **멈췄을 때:** `status 실행ID --output`으로 완료된 단계와 반려되거나 실패한 이유를 확인하고, 기존 실행이 끝났는지와 작업 폴더의 변경 사항을 확인한다. 한도가 회복됐거나 대체할 AI가 있는지 `doctor`와 해당 서비스에서 확인한다.
+- **이어 하기:** `resume 실행ID --dry-run`은 전체 계획과 권한을 보여 준다. 승인 범위와 사용량 제한을 다시 확인한 뒤 `resume 실행ID`로 미완료 단계만 다시 실행한다. 검토만 못 한 작업은 다시 하지 않고 검사와 검토만 한다. 중단된 단계가 이미 파일 일부를 수정했을 수 있다.
 
 ## 3. 직접 확인하기
 

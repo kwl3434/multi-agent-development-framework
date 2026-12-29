@@ -3,6 +3,7 @@
   "none": "インストール済みのエージェントなし",
   "after": "先に完了が必要: {tasks}",
   "may_change": "変更できるファイル: {files}",
+  "may_leave": "ビルドの一時ファイルが残ってもよい場所(Git 対象外): {files}",
   "will_run": "チェックコマンド: {command}",
   "will_review": "別のエージェントが結果をレビューします",
   "access_read": "読み取りのみ",
@@ -77,5 +78,5 @@
   "err_expect_failed": "期待した結果がない",
   "err_verify_failed": "チェックコマンドの失敗",
   "err_review_rejected": "レビューで却下",
-  "err_review_unavailable": "レビューできる別のエージェントがいない"
+  "err_review_unavailable": "レビューできる別のエージェントがいない。作業は残してあり、再開するとレビューだけを行う"
 }

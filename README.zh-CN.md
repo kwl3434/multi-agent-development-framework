@@ -102,7 +102,7 @@ madf status 运行编号 --output
 madf stats --days 30
 ```
 
-**订阅额度用完时：** 达到上限的代理在这次运行中不再调用，下一个代理立即接手。如果没有可用的代理，该任务失败，依赖它的任务会跳过，已完成的工作会保留。中断的任务可能留下改到一半的文件，请先查看 `madf status 运行编号` 和 `git diff`，再用 `madf resume 运行编号` 只运行未完成的任务。
+**订阅额度用完时：** 达到上限的代理在这次运行中不再调用，下一个代理立即接手。如果没有可用的代理，该任务失败，依赖它的任务会跳过，已完成的工作会保留。中断的任务可能留下改到一半的文件，请先查看 `madf status 运行编号` 和 `git diff`，再用 `madf resume 运行编号` 只运行未完成的任务。 如果只差审查，已完成的工作会保留，恢复时只重新运行检查和审查，不会重做。 `--max-tokens` 只计算新 token，不含缓存读取。
 
 语言跟随系统设置，可用 `--lang` 或 `MADF_LANG` 更改：`en`、`ko`、`zh-CN`、`ja`。
 
@@ -116,10 +116,11 @@ madf stats --days 30
 | `type` | `research` `implement` `design` `plan` `review` `test` `docs` `general`，`auto` 表示根据指令判断 | `auto` |
 | `agent`、`fallback` | 首选代理，以及失败后是否允许其他代理接手 | 按类型，`true` |
 | `access`、`files` | `read` 或 `write`，以及允许修改的文件（`*` 包含子目录） | `read`，所有文件 |
+| `scratch` | 可以留下构建临时文件的文件夹，例如 `[".cache/*"]`。只适用于 Git 忽略的文件 | 无 |
 | `depends_on` | 必须先完成的任务，其结果会加入指令 | 无 |
 | `verify` | 检查命令，例如 `[["npm", "test"]]` | 无 |
 | `expect` | 结果必须具备的 `contains`（文字）、`json`、`files` | 无 |
-| `review` | 必须由另一个代理批准 | `false` |
+| `review` | 必须由另一个代理批准。Antigravity 不能运行命令，默认不参与，写入 `routes.review` 后才会使用 | `false` |
 | `retries`、`timeout` | 每个代理的额外尝试次数、每次调用的秒数上限 | `1`，`900` |
 
 顶层的 `goal` 和 `context` 由所有任务共享。只读任务同时运行；修改任务单独运行，因此每处改动都能对应到具体任务。
