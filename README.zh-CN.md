@@ -54,7 +54,7 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS、Linux | `bash ./install.sh` |
 
-安装程序会先校验文件，然后为三个工具添加通用说明和 17 个技能，并把 MADF 复制到 `~/.ai-setup/madf`。你在说明文件中写的内容会保留，并生成 `.ai-setup.bak` 备份。同名技能会被覆盖，如有修改请先备份。
+安装程序会先校验文件，然后为三个工具添加通用说明和 19 个技能，并把 MADF 复制到 `~/.ai-setup/madf`。你在说明文件中写的内容会保留，并生成 `.ai-setup.bak` 备份。同名技能会被覆盖，如有修改请先备份。
 
 已经安装过？执行 `git pull` 后重新运行安装命令即可。已关闭的技能和使用统计会保留。
 
@@ -179,6 +179,8 @@ madf skills audit
 | android-emulator | 在安卓模拟器上试用应用并汇总截图 |
 | android-test-release | 构建安卓测试版、检查包内容、准备签名文件夹 |
 | app-i18n | 添加多种语言并找出遗漏的翻译 |
+| aseprite-pixel | 用 Aseprite 绘制像素画和动画并导出 |
+| blender-3d | 用 Blender 制作 3D 道具并导出图片或 GLB |
 | character-art | 用统一画风绘制角色动作并抠图 |
 | data-license | 调查数据的使用条款 |
 | design-review | 审查手机和电脑界面 |

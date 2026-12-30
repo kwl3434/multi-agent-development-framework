@@ -15,8 +15,8 @@ import tempfile
 HOME = Path(os.getenv("AI_SETUP_HOME") or Path.home()).resolve()
 BASE = HOME / ".ai-setup"
 TOOLS = (".agents", ".claude")
-NAMES = ("agy-design android-emulator android-test-release app-i18n character-art data-license design-review feedback-apply game-balance "
-         "game-music madf play-store-launch project-handoff safe-deploy simulation-test verified-research web-walkthrough").split()
+NAMES = ("agy-design android-emulator android-test-release app-i18n aseprite-pixel blender-3d character-art data-license "
+         "design-review feedback-apply game-balance game-music madf play-store-launch project-handoff safe-deploy simulation-test verified-research web-walkthrough").split()
 
 
 # Korean source text: [English, Simplified Chinese, Japanese]
