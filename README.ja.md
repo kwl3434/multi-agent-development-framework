@@ -54,7 +54,7 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS、Linux | `bash ./install.sh` |
 
-インストーラーはファイルを検証したあと、三つのツールに共通の指示と 17 個のスキルを追加し、MADF を `~/.ai-setup/madf` にコピーします。指示ファイルに自分で書いた内容は残り、`.ai-setup.bak` にバックアップされます。同じ名前のスキルは上書きされるため、編集したものは先にバックアップしてください。
+インストーラーはファイルを検証したあと、三つのツールに共通の指示と 19 個のスキルを追加し、MADF を `~/.ai-setup/madf` にコピーします。指示ファイルに自分で書いた内容は残り、`.ai-setup.bak` にバックアップされます。同じ名前のスキルは上書きされるため、編集したものは先にバックアップしてください。
 
 すでにインストール済みなら、`git pull` のあとインストールのコマンドをもう一度実行してください。オフにしたスキルと利用統計はそのまま残ります。
 
@@ -179,6 +179,8 @@ madf skills audit
 | android-emulator | Android エミュレーターでアプリを操作し、画面をまとめる |
 | android-test-release | Android テスト版のビルド、中身の確認、署名フォルダーの準備 |
 | app-i18n | 多言語対応と翻訳漏れの検出 |
+| aseprite-pixel | Aseprite でドット絵と動きを描いて書き出す |
+| blender-3d | Blender で 3D の小物を作り、画像や GLB に書き出す |
 | character-art | 同じ画風でキャラクターの動作を描いて切り抜く |
 | data-license | データの利用条件を調査 |
 | design-review | モバイルと PC の画面をレビュー |

@@ -202,6 +202,20 @@ class ScriptTest(unittest.TestCase):
         self.assertEqual([strip.crop((x * 60, 0, x * 60 + 60, 50)).getbbox()[3] for x in range(4)], [49] * 4)
         self.assertEqual(self.run_script(sys.executable, script, "board", "b.png", "o/a.png", "o/b.png", lang="en").returncode, 0)
 
+    @unittest.skipUnless(shutil.which(os.getenv("BLENDER_PATH") or "blender"), "Blender is not installed")
+    def test_prop_example(self):
+        script = str(SKILLS / "blender-3d/scripts/prop_example.py")
+        command = [shutil.which(os.getenv("BLENDER_PATH") or "blender"), "--background", "--factory-startup",
+                   "--python-exit-code", "1", "--python", script]
+        self.assertEqual(subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, timeout=120).returncode, 1)
+        r = subprocess.run(command + ["--", str(self.dir / "out")], stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for name, size in (("big", 512), ("small", 48)):
+            data = (self.dir / "out" / (name + ".png")).read_bytes()
+            self.assertEqual(struct.unpack(">II", data[16:24]), (size, size))
+        self.assertEqual((self.dir / "out/mug.glb").read_bytes()[:4], b"glTF")
+        self.assertTrue((self.dir / "out/mug.blend").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

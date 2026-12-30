@@ -54,7 +54,7 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS, Linux | `bash ./install.sh` |
 
-설치기는 파일이 바뀌지 않았는지 확인한 뒤 세 도구에 공통 지침과 스킬 17개를 넣고, MADF를 `~/.ai-setup/madf`에 복사합니다. 지침 파일에 직접 쓴 내용은 남고 `.ai-setup.bak` 백업이 생깁니다. 이름이 같은 스킬은 덮어쓰므로 직접 고친 것이 있으면 먼저 백업하세요.
+설치기는 파일이 바뀌지 않았는지 확인한 뒤 세 도구에 공통 지침과 스킬 19개를 넣고, MADF를 `~/.ai-setup/madf`에 복사합니다. 지침 파일에 직접 쓴 내용은 남고 `.ai-setup.bak` 백업이 생깁니다. 이름이 같은 스킬은 덮어쓰므로 직접 고친 것이 있으면 먼저 백업하세요.
 
 이미 설치했다면 `git pull`을 한 뒤 설치 명령을 다시 실행하세요. 꺼 둔 스킬과 사용 통계는 그대로 남습니다.
 
@@ -179,6 +179,8 @@ madf skills audit
 | android-emulator | 가상 휴대폰에서 앱을 눌러 보고 화면 모으기 |
 | android-test-release | 안드로이드 테스트판 빌드, 속 검사, 서명 폴더 |
 | app-i18n | 여러 언어 넣기와 번역 빠짐 찾기 |
+| aseprite-pixel | Aseprite로 도트 그림과 움직임 그리고 내보내기 |
+| blender-3d | Blender로 3D 소품을 만들어 그림이나 GLB로 뽑기 |
 | character-art | 같은 그림체로 캐릭터 동작 그림 그리고 자르기 |
 | data-license | 자료 이용 조건 조사 |
 | design-review | 모바일과 PC 화면 검토 |

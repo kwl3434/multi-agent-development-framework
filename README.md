@@ -54,7 +54,7 @@ cd multi-agent-development-framework
 | Windows | `powershell -ExecutionPolicy Bypass -File ./install.ps1` |
 | macOS, Linux | `bash ./install.sh` |
 
-The installer verifies file checksums, adds shared instructions and seventeen skills for the three tools, and copies MADF to `~/.ai-setup/madf`. Text you wrote in the instruction files stays, and a `.ai-setup.bak` copy is made. Skills with the same names are overwritten, so back up any you edited.
+The installer verifies file checksums, adds shared instructions and nineteen skills for the three tools, and copies MADF to `~/.ai-setup/madf`. Text you wrote in the instruction files stays, and a `.ai-setup.bak` copy is made. Skills with the same names are overwritten, so back up any you edited.
 
 Already installed? Run `git pull` and the install command again. Skills you turned off and usage statistics stay as they are.
 
@@ -179,6 +179,8 @@ More in [MANAGER.md](MANAGER.md) (Korean).
 | android-emulator | Try an app on an Android emulator and collect the screens |
 | android-test-release | Build an Android test release, check its contents, prepare a signing folder |
 | app-i18n | Add languages and find missing translations |
+| aseprite-pixel | Draw pixel art and animation in Aseprite and export it |
+| blender-3d | Make 3D props in Blender and export images or GLB |
 | character-art | Draw character poses in one style and cut them out |
 | data-license | Check the terms for using data |
 | design-review | Review mobile and desktop screens |
